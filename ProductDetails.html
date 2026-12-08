@@ -5,8 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#132b3a">
   <title>Product | Innovax Shop</title>
+  <meta name="description" content="Browse products at Innovax Shop. View product details, pricing, delivery charges, and ordering options.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://www.innovax.pk/ProductDetails.html">
+  <meta property="og:type" content="product">
+  <meta property="og:site_name" content="Innovax Shop">
+  <meta property="og:title" content="Product | Innovax Shop">
+  <meta property="og:description" content="Browse products at Innovax Shop. View product details, pricing, delivery charges, and ordering options.">
+  <meta property="og:url" content="https://www.innovax.pk/ProductDetails.html">
+  <meta property="og:image" content="https://www.innovax.pk/innovax-facebook-cover.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Product | Innovax Shop">
+  <meta name="twitter:description" content="Browse products at Innovax Shop. View product details, pricing, delivery charges, and ordering options.">
+  <meta name="twitter:image" content="https://www.innovax.pk/innovax-facebook-cover.png">
   <style>
     :root{font-family:Arial,Helvetica,sans-serif;color:#18232c;background:#f4f6f7;--navy:#132b3a;--muted:#5b6872;--line:#dfe5e8;--green:#178367}
     *{box-sizing:border-box}body{margin:0}a{color:inherit;text-decoration:none}header{background:var(--navy);color:#fff}.topbar{height:66px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 clamp(14px,2vw,30px)}.brand{font-size:27px;font-weight:800;letter-spacing:-1.5px}.brand span{color:#f6a623}.back{background:white;color:var(--navy);padding:10px 14px;border-radius:6px;font-size:13px;font-weight:700}.back:hover{background:#f2f4f5}
@@ -33,16 +44,16 @@
   <header>
     <div class="network-bar">
       <nav aria-label="Innovax network">
-        <a href="index.html">Innovax HMIS</a>
-        <a href="shop.html" aria-current="page">Innovax Shop</a>
+        <a href="hmis.html">Innovax HMIS</a>
+        <a href="index.html" aria-current="page">Innovax Shop</a>
         <a href="jobs.html">Innovax Jobs</a>
         <a href="classified.html">Innovax Classified</a>
       </nav>
     </div>
-    <div class="topbar"><a class="brand" href="shop.html">innovax<span>.</span></a><a class="back" id="categoryBack" href="HealthAccessories.html">← Health Accessories</a></div>
+    <div class="topbar"><a class="brand" href="index.html">innovax<span>.</span></a><a class="back" id="categoryBack" href="HealthAccessories.html">← Health Accessories</a></div>
   </header>
   <main>
-    <div class="crumb"><a href="shop.html">Shop</a> &nbsp;›&nbsp; <a id="categoryCrumb" href="HealthAccessories.html">Health Accessories</a> &nbsp;›&nbsp; <span id="crumbName">Product</span></div>
+    <div class="crumb"><a href="index.html">Shop</a> &nbsp;›&nbsp; <a id="categoryCrumb" href="HealthAccessories.html">Health Accessories</a> &nbsp;›&nbsp; <span id="crumbName">Product</span></div>
     <section class="product" id="productView" hidden>
       <div class="gallery">
         <div class="photo"><img id="productImage" alt="" fetchpriority="high"></div>
@@ -89,6 +100,7 @@
   <script src="kitchen-products.js"></script>
   <script src="cosmetics-products.js"></script>
   <script src="suits-products.js"></script>
+  <script src="womencloths-products.js"></script>
   <script src="motherbaby-products.js"></script>
   <script src="computer-products.js"></script>
   <script src="product-insights.js"></script>
@@ -120,15 +132,20 @@
     PRODUCTS.push(...(window.COSMETICS_PRODUCTS || []));
     PRODUCTS.push(...(window.SUITS_PRODUCTS || []));
     PRODUCTS.push(...(window.MOTHER_BABY_PRODUCTS || []));
+    PRODUCTS.push(...(window.WOMENCLOTHS_PRODUCTS || []));
     PRODUCTS.push(...(window.COMPUTER_PRODUCTS || []));
     const params = new URLSearchParams(location.search);
     const catalog = window.INNOVAX_SHOP_CATALOG || [];
-    const product = PRODUCTS.find(item => item.id === params.get("id"));
+    const requestedId = params.get("id");
+    const requestedCategory = params.get("category");
+    const product = requestedCategory === "womencloths"
+      ? (window.WOMENCLOTHS_PRODUCTS || []).find(item => item.id === requestedId)
+      : PRODUCTS.find(item => item.id === requestedId);
     const catalogItem = catalog.find(item => item.id === params.get("id"));
     const category = params.get("category") || (catalogItem && catalogItem.category) || "health";
     const insight = product ? (window.INNOVAX_PRODUCT_INSIGHTS || {})[product.id] || null : null;
-    const categoryPage = category === "lights" ? "lights.html" : category === "cameras" ? "CamerasAccessories.html" : category === "computer" ? "ComputerAccessories.html" : category === "kitchen" ? "KitchenAccessories.html" : category === "cosmetics" ? "Cosmetics.html" : category === "suits" ? "ThreePieceSuits.html" : category === "motherbaby" ? "MotherBaby.html" : category === "trends" ? "shop.html#top-trends" : "HealthAccessories.html";
-    const categoryLabel = category === "lights" ? "Lights" : category === "cameras" ? "Cameras & Accessories" : category === "computer" ? "Computer Accessories" : category === "kitchen" ? "Kitchen Accessories" : category === "cosmetics" ? "Cosmetics" : category === "suits" ? "3 Piece Suits" : category === "motherbaby" ? "Mother & Baby" : category === "trends" ? "Top Trends" : "Health Accessories";
+    const categoryPage = category === "lights" ? "lights.html" : category === "cameras" ? "CamerasAccessories.html" : category === "computer" ? "ComputerAccessories.html" : category === "kitchen" ? "KitchenAccessories.html" : category === "cosmetics" ? "Cosmetics.html" : category === "suits" ? "ThreePieceSuits.html" : category === "motherbaby" ? "MotherBaby.html" : category === "womencloths" ? "WomenCloths.html" : category === "trends" ? "index.html#top-trends" : "HealthAccessories.html";
+    const categoryLabel = category === "lights" ? "Lights" : category === "cameras" ? "Cameras & Accessories" : category === "computer" ? "Computer Accessories" : category === "kitchen" ? "Kitchen Accessories" : category === "cosmetics" ? "Cosmetics" : category === "suits" ? "3 Piece Suits" : category === "motherbaby" ? "Mother & Baby" : category === "womencloths" ? "Women’s Unstitched" : category === "trends" ? "Top Trends" : "Health Accessories";
     document.getElementById("categoryBack").href = categoryPage;
     document.getElementById("categoryBack").textContent = `← ${categoryLabel}`;
     document.getElementById("categoryCrumb").href = categoryPage;
@@ -376,7 +393,41 @@
     if (product) {
       document.title = `${product.name} | Innovax Shop`;
       const canonicalParams = new URLSearchParams({ id: product.id, category });
-      document.querySelector('link[rel="canonical"]').href = `https://www.innovax.pk/ProductDetails.html?${canonicalParams.toString()}`;
+      const canonicalUrl = `https://www.innovax.pk/ProductDetails.html?${canonicalParams.toString()}`;
+      const canonicalLink = document.querySelector('link[rel="canonical"]');
+      canonicalLink.href = canonicalUrl;
+      const shareDescription = (insight && insight.description ? insight.description : product.description)
+        .split(/\s+-\s+/)[0]
+        .replace(/\s+/g, ' ')
+        .slice(0, 200);
+      const shareImage = (insight && Array.isArray(insight.images) && insight.images[0]) || product.image;
+      document.querySelector('meta[name="description"]').content = shareDescription;
+      document.querySelector('meta[property="og:title"]').content = `${product.name} | Innovax Shop`;
+      document.querySelector('meta[property="og:description"]').content = shareDescription;
+      document.querySelector('meta[property="og:url"]').content = canonicalUrl;
+      document.querySelector('meta[property="og:image"]').content = shareImage;
+      document.querySelector('meta[name="twitter:title"]').content = `${product.name} | Innovax Shop`;
+      document.querySelector('meta[name="twitter:description"]').content = shareDescription;
+      document.querySelector('meta[name="twitter:image"]').content = shareImage;
+      const productStructuredData = {
+        '@context': 'https://schema.org',
+        '@type': 'Product',
+        name: product.name,
+        image: shareImage,
+        description: shareDescription,
+        sku: product.id,
+        url: canonicalUrl,
+        offers: {
+          '@type': 'Offer',
+          priceCurrency: 'PKR',
+          price: String(priceValue(product.price)),
+          url: canonicalUrl
+        }
+      };
+      const schemaScript = document.createElement('script');
+      schemaScript.type = 'application/ld+json';
+      schemaScript.textContent = JSON.stringify(productStructuredData);
+      document.head.appendChild(schemaScript);
       document.getElementById("productView").hidden = false;
       document.getElementById("crumbName").textContent = product.name;
       document.getElementById("productName").textContent = product.name;
@@ -389,7 +440,7 @@
         : product.description;
       document.getElementById("productId").textContent = `Product code: ${product.id}`;
       const markazUrl = product.markazUrl || `https://www.markaz.app/shop/product/${product.name.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/&/g, " and ").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}/${encodeURIComponent(product.id)}`;
-      const orderParams = new URLSearchParams({ id: product.id, name: product.name, price: product.price, image: product.image, category: category || "health", markazUrl });
+      const orderParams = new URLSearchParams({ id: product.id, name: product.name, price: product.price, total: String(subtotal + 150 + 99), image: product.image, category: category || "health", markazUrl });
       ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"].forEach(key => {
         const value = params.get(key);
         if (value) orderParams.set(key, value.slice(0, 200));
@@ -397,6 +448,15 @@
       document.getElementById("buyNowButton").href = `Order.html?${orderParams.toString()}`;
       const message = `Hi Innovax, I am interested in ${product.name} (Product ID: ${product.id}, ${product.price}).`;
       document.getElementById("orderButton").href = `https://wa.me/923139849131?text=${encodeURIComponent(message)}`;
+      document.addEventListener("click", event => {
+        const link = event.target.closest('a[href*="wa.me/"]');
+        if (!link || typeof window.gtag !== "function") return;
+        window.gtag("event", "whatsapp_click", {
+          item_id: product.id,
+          item_name: product.name,
+          link_location: link.id === "orderButton" ? "product_order_button" : "floating_whatsapp_button"
+        });
+      });
       renderGallery();
       renderOverview();
       renderRatings();

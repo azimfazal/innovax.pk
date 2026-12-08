@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 1080 1350" role="img" aria-labelledby="title desc">
+<title id="title">Innovax Shop — Style that feels like you</title>
+<desc id="desc">A woman models a red embroidered three piece suit. Discover women's fashion at Innovax Shop.</desc>
+<defs>
+  <linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#101c24" stop-opacity=".86"/><stop offset=".18" stop-color="#101c24" stop-opacity=".46"/><stop offset=".66" stop-color="#101c24" stop-opacity="0"/><stop offset=".82" stop-color="#101c24" stop-opacity=".32"/><stop offset="1" stop-color="#101c24" stop-opacity=".88"/></linearGradient>
+</defs>
+<image href="images/dhanak-suit/look-red.webp" x="0" y="0" width="1080" height="1350" preserveAspectRatio="xMidYMid slice"/>
+<rect width="1080" height="1350" fill="url(#shade)"/>
+<g font-family="Arial,Helvetica,sans-serif" fill="#fff">
+  <text x="64" y="91" font-size="38" font-weight="800" letter-spacing="-1.5">innovax<tspan fill="#f6a623">.</tspan></text>
+  <text x="64" y="184" font-size="58" font-weight="800" letter-spacing="-1.5">Style that feels like you</text>
+  <text x="68" y="242" font-size="27" font-weight="500">Discover 3 piece suits at Innovax Shop</text>
+  <text x="66" y="1250" font-size="23" font-weight="500">Online shopping in Pakistan</text>
+</g>
+<rect x="64" y="1138" width="330" height="76" rx="9" fill="#00b88a"/>
+<text x="94" y="1188" fill="#062a3b" font-family="Arial,Helvetica,sans-serif" font-size="27" font-weight="800" letter-spacing=".4">SHOP NOW  ›</text>
+</svg>

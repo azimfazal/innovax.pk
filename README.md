@@ -13,7 +13,7 @@ hosting cost, and stays fast and easy to maintain.
 ## Contents
 
 ```
-index.html        Home: hero, dashboard preview, benefits, featured solutions, implementation, FAQ, CTA
+hmis.html        Home: hero, dashboard preview, benefits, featured solutions, implementation, FAQ, CTA
 solutions.html    All solution modules, clearly labelled Available / In rollout / Planned
 features.html     Platform capabilities + an "accurate claims" section
 about.html        Company, vision, mission, expertise, engineering approach, commitments
@@ -35,7 +35,7 @@ assets/innovax/js/main.js      Nav, scroll reveal, config injection, form valida
 2. **Keep** the existing `CNAME` file (it binds the `innovax.pk` domain) and any pages you still
    want (e.g. `jobs.html`, `jobs/`).
 3. Upload/replace these at the repository root:
-   `index.html`, `solutions.html`, `features.html`, `about.html`, `demo.html`, `contact.html`,
+   `hmis.html`, `solutions.html`, `features.html`, `about.html`, `demo.html`, `contact.html`,
    `privacy.html`, `terms.html`, `404.html`, `robots.txt`, `sitemap.xml`.
    (Easiest: drag the whole `innovax-website` folder contents in, or use `Add file → Upload files`.)
 4. Upload the `assets/` folder so the tree becomes `assets/innovax/css/style.css` and `assets/innovax/js/*.js`.
@@ -72,7 +72,7 @@ Update these labels in `solutions.html` as modules move from rollout to live.
 
 ## Local preview
 
-Open `index.html` in a browser, or serve the folder:
+Open `hmis.html` in a browser, or serve the folder:
 
 ```
 npx serve .
@@ -86,3 +86,17 @@ python -m http.server 8000
 - Colours, spacing and components live as CSS custom properties at the top of `assets/innovax/css/style.css`.
 - To add a page: copy an existing page, change the `<title>`/meta/canonical, set the active nav item,
   and add it to `sitemap.xml`.
+
+## Daily blog publishing
+
+The public blog is at `blog.html`; the private editor is at `blog-admin.html`.
+To enable publishing, run `blog-schema.sql` in the existing Supabase project's SQL Editor (run it
+again after blog feature updates; it is safe to re-run).
+Create an editor account in Supabase Authentication, then run the separate allowlist `insert` shown
+in the SQL file with that account's exact email (the schema setup alone does not grant editor access).
+Sign in at `/blog-admin.html` to create drafts, edit posts,
+publish, or delete them. Published posts appear on `/blog.html`; only allowlisted editor accounts
+can write. The browser uses the project's public publishable key, while row-level security protects
+drafts and authoring. The editor supports a cover image and inline article pictures; upload JPG,
+PNG, WebP or GIF files up to 5 MB, or paste a direct image URL for the cover. Uploaded images use
+the public `blog-images` Supabase Storage bucket, with uploads limited to allowlisted editors.

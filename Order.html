@@ -23,13 +23,13 @@
 <body>
   <div class="network-bar">
     <nav aria-label="Innovax network">
-      <a href="index.html">Innovax HMIS</a>
-      <a href="shop.html" aria-current="page">Innovax Shop</a>
+      <a href="hmis.html">Innovax HMIS</a>
+      <a href="index.html" aria-current="page">Innovax Shop</a>
       <a href="jobs.html">Innovax Jobs</a>
       <a href="classified.html">Innovax Classified</a>
     </nav>
   </div>
-  <header class="top"><a class="brand" href="shop.html">innovax<span>.</span></a><a href="shop.html">Continue shopping</a></header>
+  <header class="top"><a class="brand" href="index.html">innovax<span>.</span></a><a href="index.html">Continue shopping</a></header>
   <main class="layout">
     <section class="panel">
       <div class="steps"><b><span class="stepdot">1</span>Address</b><span>—</span><span>2&nbsp; Payment</span><span>—</span><span>3&nbsp; Confirm</span></div>
@@ -71,6 +71,7 @@
     const params = new URLSearchParams(location.search);
     const rawPrice = params.get("price") || "";
     const price = Number(rawPrice.replace(/[^0-9.]/g, ""));
+    const requestedTotal = Number((params.get("total") || "").replace(/[^0-9.]/g, ""));
     const item = { id: (params.get("id") || "").slice(0, 40), name: (params.get("name") || "").slice(0, 250), image: (params.get("image") || "").slice(0, 1000), category: (params.get("category") || "").slice(0, 80), markazUrl: params.get("markazUrl") || "" };
     const status = document.getElementById("status");
     const attribution = {};
@@ -82,7 +83,7 @@
     if (checkoutCampaign) gtag("event", "begin_checkout", {campaign_id:checkoutCampaign, currency:"PKR", value:price});
     const qty = document.getElementById("quantity");
     const money = amount => `PKR ${new Intl.NumberFormat("en-PK", { maximumFractionDigits: 0 }).format(amount)}`;
-    function updateTotal(){ const n=Math.max(1,Math.min(100,Number(qty.value)||1)); qty.value=n; const subtotal=price*n; const shipping=150; const cashHandling=99; const total=subtotal+shipping+cashHandling; document.getElementById("subtotal").textContent=money(subtotal); document.getElementById("shipping").textContent=money(shipping); document.getElementById("cashHandling").textContent=money(cashHandling); document.getElementById("grandTotal").textContent=money(total); document.getElementById("barTotal").textContent=money(total); }
+    function updateTotal(){ const n=Math.max(1,Math.min(100,Number(qty.value)||1)); qty.value=n; const subtotal=price*n; const shipping=150; const cashHandling=99; const total=n===1&&Number.isFinite(requestedTotal)&&requestedTotal>0?requestedTotal:subtotal+shipping+cashHandling; document.getElementById("subtotal").textContent=money(subtotal); document.getElementById("shipping").textContent=money(shipping); document.getElementById("cashHandling").textContent=money(cashHandling); document.getElementById("grandTotal").textContent=money(total); document.getElementById("barTotal").textContent=money(total); }
     document.getElementById("productName").textContent = item.name || "Product details unavailable";
     document.getElementById("productId").textContent = item.id ? `Product ID: ${item.id}` : "Product ID missing";
     document.getElementById("unitPrice").textContent = Number.isFinite(price) && price > 0 ? money(price) : "Price on request";
