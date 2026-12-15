@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Innovax Ecosystem | HMIS, Shop, Jobs &amp; Classified</title>
+<meta name="description" content="Welcome to the Innovax Ecosystem. Choose your area of interest: Innovax HMIS, Innovax Shop, Innovax Jobs or Innovax Classified.">
+<meta name="theme-color" content="#0a2236">
+<style>
+  :root{
+    --navy:#071a2b; --navy2:#0d3a5c; --teal:#2fd0e0; --gold:#f5b642;
+    --ink:#0f2230; --muted:#5b7283;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    color:#fff;min-height:100vh;display:flex;flex-direction:column;
+    background:
+      radial-gradient(1000px 520px at 85% -5%, rgba(47,208,224,.18), transparent 60%),
+      radial-gradient(900px 520px at 0% 100%, rgba(30,100,170,.30), transparent 60%),
+      linear-gradient(160deg,var(--navy),var(--navy2));
+  }
+
+  /* ---------- header ---------- */
+  .top{background:#fff;border-bottom:1px solid #dbe6ee}
+  .top-in{max-width:1200px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+  .top img{height:46px;width:auto;display:block}
+  .top a.shop-link{color:#0d3a5c;text-decoration:none;font-weight:600;font-size:14px;padding:8px 14px;border-radius:999px;border:1px solid #c5d6e2;background:#fff}
+  .top a.shop-link:hover{background:#0d3a5c;color:#fff}
+
+  /* ---------- hero text ---------- */
+  .hero{text-align:center;padding:56px 20px 8px;max-width:860px;margin:0 auto}
+  .pill{display:inline-block;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;
+    color:var(--teal);border:1px solid rgba(47,208,224,.45);background:rgba(47,208,224,.08);padding:7px 16px;border-radius:999px}
+  .hero h1{font-size:clamp(32px,5.4vw,56px);line-height:1.1;margin:20px 0 14px;font-weight:800;letter-spacing:-.02em}
+  .hero h1 span{color:var(--teal)}
+  .hero p.lead{font-size:clamp(16px,2.3vw,20px);color:#c6dae6;line-height:1.55;max-width:680px;margin:0 auto}
+  .choose{margin-top:26px;display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:clamp(15px,2vw,18px);color:var(--gold)}
+  .choose::before,.choose::after{content:"";width:34px;height:2px;background:linear-gradient(90deg,transparent,var(--gold))}
+  .choose::after{transform:scaleX(-1)}
+
+  /* ---------- cards ---------- */
+  main{flex:1;width:100%;max-width:1200px;margin:0 auto;padding:30px 20px 56px}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
+  .card{
+    display:flex;flex-direction:column;text-decoration:none;color:var(--ink);background:#fff;border-radius:20px;overflow:hidden;
+    box-shadow:0 14px 34px rgba(0,0,0,.38);transition:transform .25s ease, box-shadow .25s ease;position:relative;
+  }
+  .card:hover,.card:focus-visible{transform:translateY(-8px);box-shadow:0 24px 50px rgba(0,0,0,.5),0 0 0 3px var(--gold);outline:none}
+  .art{overflow:hidden;background:#0d2a44}
+  .art img{display:block;width:100%;height:auto;transition:transform .5s ease}
+  .card:hover .art img{transform:scale(1.05)}
+  .body{padding:18px 20px 22px;display:flex;flex-direction:column;gap:14px;flex:1}
+  .for{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--c)}
+  .desc{font-size:15px;line-height:1.5;color:#34495a}
+  .btn{margin-top:auto;display:flex;align-items:center;justify-content:space-between;background:var(--c);color:#fff;font-weight:700;font-size:15px;
+    padding:12px 16px;border-radius:12px;transition:filter .2s}
+  .btn::after{content:"\2192";font-size:18px;transition:transform .2s}
+  .card:hover .btn{filter:brightness(1.1)}
+  .card:hover .btn::after{transform:translateX(5px)}
+
+  .help{text-align:center;margin-top:34px;color:#a9c2d2;font-size:15px}
+  .help a{color:var(--gold);font-weight:600;text-decoration:none}
+  .help a:hover{text-decoration:underline}
+
+  footer{text-align:center;padding:20px;border-top:1px solid rgba(255,255,255,.12);color:#8fa9bb;font-size:13.5px}
+
+  @media (max-width:1020px){.grid{grid-template-columns:repeat(2,1fr)}}
+  @media (max-width:560px){
+    .hero{padding-top:36px}
+    .grid{grid-template-columns:1fr;gap:18px;max-width:380px;margin:0 auto}
+    .top img{height:38px}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <a href="ecosystem.html" aria-label="Innovax Ecosystem home"><img src="innovax-logo.png" alt="Innovax Ecosystem"></a>
+    <a class="shop-link" href="index.html">Skip to Innovax Shop &rarr;</a>
+  </div>
+</header>
+
+<section class="hero">
+  <span class="pill">Innovax Ecosystem</span>
+  <h1>Welcome to the <span>Innovax</span> Ecosystem</h1>
+  <p class="lead">Healthcare technology, online shopping, careers and local listings &mdash; four connected platforms built to serve you in one place.</p>
+  <div class="choose">Select your area of interest to continue</div>
+</section>
+
+<main>
+  <!-- All links open in the same window -->
+  <nav class="grid" aria-label="Choose an Innovax platform">
+
+    <a class="card" href="hmis.html" style="--c:#0e8fa3">
+      <div class="art"><img src="panel-hmis.jpg" alt="Innovax HMIS: Hospital Management Information System" width="371" height="493"></div>
+      <div class="body">
+        <span class="for">For hospitals &amp; clinics</span>
+        <p class="desc">Manage patient records, billing and daily hospital operations from a single system.</p>
+        <span class="btn">Enter Innovax HMIS</span>
+      </div>
+    </a>
+
+    <a class="card" href="index.html" style="--c:#e08a00">
+      <div class="art"><img src="panel-shop.jpg" alt="Innovax Shop: E-Commerce Marketplace" width="369" height="493"></div>
+      <div class="body">
+        <span class="for">For shoppers</span>
+        <p class="desc">Home essentials, beauty, fashion and electronics, delivered across Pakistan.</p>
+        <span class="btn">Enter Innovax Shop</span>
+      </div>
+    </a>
+
+    <a class="card" href="jobs.html" style="--c:#1d6fb8">
+      <div class="art"><img src="panel-jobs.jpg" alt="Innovax Jobs: Careers and Recruitment" width="370" height="493"></div>
+      <div class="body">
+        <span class="for">For job seekers &amp; employers</span>
+        <p class="desc">Discover career opportunities, or find the right people to grow your team.</p>
+        <span class="btn">Enter Innovax Jobs</span>
+      </div>
+    </a>
+
+    <a class="card" href="classified.html" style="--c:#6d3fd1">
+      <div class="art"><img src="panel-classified.jpg" alt="Innovax Classified: Buy, Sell and Trade Local Listings" width="371" height="493"></div>
+      <div class="body">
+        <span class="for">For buyers &amp; sellers</span>
+        <p class="desc">Buy, sell and trade through local listings, from property and vehicles to everyday items.</p>
+        <span class="btn">Enter Innovax Classified</span>
+      </div>
+    </a>
+
+  </nav>
+
+  <p class="help">Not sure where to start? <a href="https://wa.me/923139849131">Chat with us on WhatsApp</a></p>
+</main>
+
+<footer>&copy; Innovax &middot; One ecosystem, four ways to grow</footer>
+
+</body>
+</html>
