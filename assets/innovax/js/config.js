@@ -27,5 +27,5 @@ window.INNOVAX_CONFIG = {
   formEndpoint: "",
 
   /* Site origin used in sitemap/canonical hints */
-  siteUrl: "https://innovax.pk"
+  siteUrl: "https://www.innovax.pk"
 };

@@ -1,0 +1,3 @@
+(function(){'use strict';var config=window.INNOVAX_CONFIG||{};
+ if(!config.formEndpoint){document.querySelectorAll('form.js-lead-form').forEach(function(form){var button=form.querySelector('[type="submit"]');if(!button)return;var demo=(form.getAttribute('data-mail-subject')||'').toLowerCase().indexOf('demo')!==-1;button.textContent=demo?'Prepare demo request email':'Prepare message email';var note=document.createElement('p');note.className='email-delivery-note';note.textContent='This form prepares a message in your email application. Your request is sent when you send that email. You can also contact us directly at '+(config.email||'info@innovax.pk')+'.';form.insertBefore(note,button);});}
+})();

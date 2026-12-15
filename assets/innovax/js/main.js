@@ -91,6 +91,7 @@
   };
 
   function fieldError(input) {
+    if (!input.required && !input.value.trim()) { return ""; }
     var type = input.getAttribute("data-validate") || (input.type === "email" ? "email" : "text");
     var fn = validators[type] || validators.text;
     var result = fn(input.value);
@@ -192,3 +193,4 @@
     });
   });
 })();
+
