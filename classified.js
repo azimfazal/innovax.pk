@@ -6,6 +6,25 @@
   var labels={product:"Product",car:"Car",land:"Land & property",other:"Other"},listings=[];
   function node(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;}
   function money(value){return "PKR "+new Intl.NumberFormat("en-PK").format(Number(value)||0);}
+  function timeAgo(value){
+    if(!value)return "";
+    var date=new Date(value);
+    if(isNaN(date.getTime()))return "";
+    var secs=Math.floor((Date.now()-date.getTime())/1000);
+    if(secs<60)return "just now";
+    var units=[["year",31536000],["month",2592000],["week",604800],["day",86400],["hour",3600],["minute",60]];
+    for(var i=0;i<units.length;i++){
+      var count=Math.floor(secs/units[i][1]);
+      if(count>=1)return count+" "+units[i][0]+(count===1?"":"s")+" ago";
+    }
+    return "just now";
+  }
+  function exactDate(value){
+    if(!value)return "";
+    var date=new Date(value);
+    if(isNaN(date.getTime()))return "";
+    return date.toLocaleString("en-PK",{dateStyle:"medium",timeStyle:"short"});
+  }
   function render(){
     if(!grid)return;
     var q=(search.value||"").trim().toLowerCase(),cat=filter.value;
@@ -25,7 +44,10 @@
         gallery.append(prev,next,count,thumbs);
       }
       card.appendChild(gallery);
-      var copy=node("div","listing-copy");copy.appendChild(node("span","listing-category",labels[x.category]||"Listing"));copy.appendChild(node("h2","",x.title));copy.appendChild(node("div","listing-price",money(x.price)));copy.appendChild(node("p","listing-location","📍 "+x.city));copy.appendChild(node("p","listing-description",x.description));
+      var copy=node("div","listing-copy");copy.appendChild(node("span","listing-category",labels[x.category]||"Listing"));copy.appendChild(node("h2","",x.title));copy.appendChild(node("div","listing-price",money(x.price)));copy.appendChild(node("p","listing-location","📍 "+x.city));
+      var posted=timeAgo(x.created_at);
+      if(posted){var timeEl=node("p","listing-time",posted);timeEl.title="Posted "+exactDate(x.created_at);copy.appendChild(timeEl);}
+      copy.appendChild(node("p","listing-description",x.description));
       var link=node("a","listing-contact","Contact seller on WhatsApp");link.href="https://wa.me/"+String(x.phone||"").replace(/\D/g,"")+"?text="+encodeURIComponent("Hi, I saw your "+x.title+" listing on Innovax Classified.");link.target="_blank";link.rel="noopener noreferrer";copy.appendChild(link);card.appendChild(copy);grid.appendChild(card);
     });
     empty.hidden=items.length>0;status.textContent=items.length+" listing"+(items.length===1?"":"s")+(items.length!==listings.length?" matching":"");
