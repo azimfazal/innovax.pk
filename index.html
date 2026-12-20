@@ -457,6 +457,7 @@
           <span>Cameras &amp; Accessories</span>
         </a>
 
+        <a class="category-card" href="WomenStitched.html"><span class="category-image"><img src="https://www.markaz.app/api/export/image/2452-11-MZ2452200079LSNA-791870001-product-1.webp?src=https%3A%2F%2Fstatic.markaz.app%2Fpakistan%2Fproducts%2F2452-11-MZ2452200079LSNA-791870001-product-1.webp" alt="Women’s stitched suit" loading="lazy"></span><span>Women’s Stitched</span></a>
         <a class="category-card" href="WomenCloths.html" aria-label="Browse Women's Unstitched clothes">
           <span class="category-image">
             <img src="WomenCloths/womens-unstitched-suit.jpeg" alt="Women's unstitched suit" loading="lazy" decoding="async">
@@ -479,6 +480,7 @@
         <button type="button" class="filter-chip" data-filter="popular" aria-pressed="false">Popular</button>
         <button type="button" class="filter-chip" data-filter="cosmetics" aria-pressed="false">Beauty</button>
         <button type="button" class="filter-chip" data-filter="kitchen" aria-pressed="false">Kitchen</button>
+        <button type="button" class="filter-chip" data-filter="womenstitched" aria-pressed="false">Women’s Stitched</button>
         <button type="button" class="filter-chip" data-filter="suits" aria-pressed="false">Fashion</button>
         <button type="button" class="filter-chip" data-filter="motherbaby" aria-pressed="false">Mother &amp; Baby</button>
         <button type="button" class="filter-chip" data-filter="lights" aria-pressed="false">Lights</button>
@@ -514,7 +516,7 @@
         trends:"Popular",
         kitchen:"Kitchen",
         cosmetics:"Beauty",
-        suits:"Fashion",
+        suits:"Fashion", womenstitched:"Women’s Stitched",
         motherbaby:"Mother & Baby",
         lights:"Lights",
         cameras:"Cameras",
@@ -532,6 +534,7 @@
       function slug(name){return String(name).toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60).replace(/-+$/,'')||'product';}
       function productUrl(p, params){
         var q = params ? params.toString() : '';
+        if (p.category === 'womenstitched') { var direct = new URLSearchParams(params || ''); direct.set('id',p.id); direct.set('category',p.category); return 'ProductDetails.html?' + direct.toString(); }
         return 'product/' + slug(p.name) + '-' + p.id + '.html' + (q ? '?' + q : '');
       }
 

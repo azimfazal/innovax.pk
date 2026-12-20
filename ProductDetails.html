@@ -140,12 +140,12 @@
     const requestedCategory = params.get("category");
     const product = requestedCategory === "womencloths"
       ? (window.WOMENCLOTHS_PRODUCTS || []).find(item => item.id === requestedId)
-      : PRODUCTS.find(item => item.id === requestedId);
+      : (catalog.find(item => item.id === requestedId && (item.id === "793287" || item.category === "womenstitched")) || PRODUCTS.find(item => item.id === requestedId));
     const catalogItem = catalog.find(item => item.id === params.get("id"));
     const category = params.get("category") || (catalogItem && catalogItem.category) || "health";
     const insight = product ? (window.INNOVAX_PRODUCT_INSIGHTS || {})[product.id] || null : null;
-    const categoryPage = category === "lights" ? "lights.html" : category === "cameras" ? "CamerasAccessories.html" : category === "computer" ? "ComputerAccessories.html" : category === "kitchen" ? "KitchenAccessories.html" : category === "cosmetics" ? "Cosmetics.html" : category === "suits" ? "ThreePieceSuits.html" : category === "motherbaby" ? "MotherBaby.html" : category === "womencloths" ? "WomenCloths.html" : category === "trends" ? "index.html#top-trends" : "HealthAccessories.html";
-    const categoryLabel = category === "lights" ? "Lights" : category === "cameras" ? "Cameras & Accessories" : category === "computer" ? "Computer Accessories" : category === "kitchen" ? "Kitchen Accessories" : category === "cosmetics" ? "Cosmetics" : category === "suits" ? "3 Piece Suits" : category === "motherbaby" ? "Mother & Baby" : category === "womencloths" ? "Women’s Unstitched" : category === "trends" ? "Top Trends" : "Health Accessories";
+    const categoryPage = category === "lights" ? "lights.html" : category === "cameras" ? "CamerasAccessories.html" : category === "computer" ? "ComputerAccessories.html" : category === "kitchen" ? "KitchenAccessories.html" : category === "cosmetics" ? "Cosmetics.html" : category === "suits" ? "ThreePieceSuits.html" : category === "motherbaby" ? "MotherBaby.html" : category === "womenstitched" ? "WomenStitched.html" : category === "womencloths" ? "WomenCloths.html" : category === "trends" ? "index.html#top-trends" : "HealthAccessories.html";
+    const categoryLabel = category === "lights" ? "Lights" : category === "cameras" ? "Cameras & Accessories" : category === "computer" ? "Computer Accessories" : category === "kitchen" ? "Kitchen Accessories" : category === "cosmetics" ? "Cosmetics" : category === "suits" ? "3 Piece Suits" : category === "motherbaby" ? "Mother & Baby" : category === "womenstitched" ? "Women’s Stitched" : category === "womencloths" ? "Women’s Unstitched" : category === "trends" ? "Top Trends" : "Health Accessories";
     document.getElementById("categoryBack").href = categoryPage;
     document.getElementById("categoryBack").textContent = `← ${categoryLabel}`;
     document.getElementById("categoryCrumb").href = categoryPage;
@@ -446,7 +446,22 @@
         if (value) orderParams.set(key, value.slice(0, 200));
       });
       document.getElementById("buyNowButton").href = `Order.html?${orderParams.toString()}`;
-      const message = `Hi Innovax, I am interested in ${product.name} (Product ID: ${product.id}, ${product.price}).`;
+      let message = `Hi Innovax, I am interested in ${product.name} (Product ID: ${product.id}, ${product.price}).`;
+      if (product.id === "793287" || (product.options && product.options.length)) {
+        const optionName = product.optionName || "Color";
+        const label = document.createElement("label"); label.textContent = optionName + ": ";
+        const select = document.createElement("select"); select.setAttribute("aria-label", optionName);
+        for (const color of (product.options || ["Golden", "Silver", "Rose Gold"])) select.add(new Option(color, color));
+        label.append(select); label.style.display = "block"; label.style.marginBottom = "12px";
+        document.querySelector(".actions").before(label);
+        const updateColor = () => {
+          orderParams.set("name", product.name + " — " + select.value);
+          document.getElementById("buyNowButton").href = `Order.html?${orderParams.toString()}`;
+          document.getElementById("orderButton").href = `https://wa.me/923139849131?text=${encodeURIComponent(message + " " + optionName + ": " + select.value)}`;
+        };
+        select.addEventListener("change", updateColor);
+        queueMicrotask(updateColor);
+      }
       document.getElementById("orderButton").href = `https://wa.me/923139849131?text=${encodeURIComponent(message)}`;
       document.addEventListener("click", event => {
         const link = event.target.closest('a[href*="wa.me/"]');

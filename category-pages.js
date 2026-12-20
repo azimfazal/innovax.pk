@@ -56,6 +56,7 @@ const catalogs={
   cosmetics:(window.COSMETICS_PRODUCTS||[]).map(product=>[product.id,product.name,product.price,product.image]),
   suits:(window.SUITS_PRODUCTS||[]).map(product=>[product.id,product.name,product.price,product.image]),
   motherbaby:(window.MOTHER_BABY_PRODUCTS||[]).map(product=>[product.id,product.name,product.price,product.image]),
+  womenstitched:(window.WOMENSTITCHED_PRODUCTS||[]).map(product=>[product.id,product.name,product.price,product.image]),
   womencloths:(window.WOMENCLOTHS_PRODUCTS||[]).map(product=>[product.id,product.name,product.price,product.image])
 };
 
