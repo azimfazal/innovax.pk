@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>All-in-One Unit Converter &amp; Calculator</title>
+<style>
+  :root{
+    --bg:#0f172a; --card:#1e293b; --card2:#273449; --line:#334155;
+    --text:#e2e8f0; --muted:#94a3b8; --accent:#38bdf8; --accent2:#22d3ee;
+    --good:#34d399;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    background:linear-gradient(160deg,#0f172a 0%,#111c33 100%);
+    color:var(--text); min-height:100vh; padding:24px 16px 60px;
+  }
+  .wrap{max-width:760px;margin:0 auto}
+  header{text-align:center;margin-bottom:26px}
+  header h1{font-size:1.6rem;font-weight:700;letter-spacing:.3px}
+  header p{color:var(--muted);font-size:.92rem;margin-top:6px}
+  .picker{display:flex;flex-direction:column;gap:10px;margin-bottom:22px}
+  .picker label{font-size:.82rem;color:var(--muted);text-transform:uppercase;letter-spacing:.8px}
+  select#toolSelect{
+    width:100%;padding:14px 16px;font-size:1rem;border-radius:12px;
+    border:1px solid var(--line);background:var(--card);color:var(--text);
+    cursor:pointer;outline:none;appearance:none;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='3'><path d='M6 9l6 6 6-6'/></svg>");
+    background-repeat:no-repeat;background-position:right 16px center;
+  }
+  select#toolSelect:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(56,189,248,.2)}
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:18px;
+    padding:26px 24px;box-shadow:0 10px 30px rgba(0,0,0,.35);
+  }
+  .card h2{font-size:1.2rem;margin-bottom:4px}
+  .card .sub{color:var(--muted);font-size:.86rem;margin-bottom:20px}
+  .row{display:flex;gap:12px;flex-wrap:wrap;align-items:end}
+  .field{flex:1 1 180px;display:flex;flex-direction:column;gap:6px}
+  .field label{font-size:.78rem;color:var(--muted);letter-spacing:.4px}
+  .field input,.field select{
+    width:100%;padding:12px 14px;font-size:1rem;border-radius:10px;
+    border:1px solid var(--line);background:var(--card2);color:var(--text);outline:none;
+  }
+  .field input:focus,.field select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(56,189,248,.18)}
+  .swap{
+    align-self:center;margin-top:18px;background:var(--card2);border:1px solid var(--line);
+    color:var(--accent);width:42px;height:42px;border-radius:50%;font-size:1.1rem;
+    cursor:pointer;flex:0 0 auto;transition:.15s;
+  }
+  .swap:hover{background:var(--accent);color:#0f172a;transform:rotate(180deg)}
+  .result{
+    margin-top:22px;padding:18px 20px;border-radius:14px;
+    background:linear-gradient(135deg,rgba(56,189,248,.14),rgba(34,211,238,.06));
+    border:1px solid rgba(56,189,248,.35);text-align:center;
+  }
+  .result .big{font-size:1.9rem;font-weight:700;color:#fff;word-break:break-word}
+  .result .small{color:var(--muted);font-size:.84rem;margin-top:6px}
+  .formula{color:var(--muted);font-size:.8rem;margin-top:10px;font-family:ui-monospace,Consolas,monospace}
+  .quick{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+  .quick button{
+    background:var(--card2);border:1px solid var(--line);color:var(--text);
+    padding:7px 12px;border-radius:8px;font-size:.82rem;cursor:pointer;
+  }
+  .quick button:hover{border-color:var(--accent);color:var(--accent)}
+  .note{margin-top:20px;font-size:.78rem;color:var(--muted);text-align:center}
+  .note-box{
+    margin:0 0 18px;padding:11px 14px;border-radius:10px;font-size:.82rem;line-height:1.5;
+    background:rgba(56,189,248,.08);border:1px solid rgba(56,189,248,.28);color:var(--muted);
+  }
+  .badge{display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(52,211,153,.15);color:var(--good);font-size:.72rem;margin-bottom:14px}
+  @media(max-width:520px){.swap{display:none}.row{gap:10px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>All-in-One Unit Converter &amp; Calculator</h1>
+    <p>Pick a category, then pick a converter — the tool appears below.</p>
+  </header>
+
+  <div class="picker">
+    <label for="toolSelect">Choose a tool</label>
+    <select id="toolSelect"></select>
+  </div>
+
+  <div class="card" id="card"></div>
+  <div class="note">All calculations run in your browser — nothing is sent anywhere.</div>
+</div>
+
+<script>
+/* ============================================================
+   CONVERTER DEFINITIONS
+   Each tool: { id, name, group, type, units:[{k,label,toBase,fromBase}], ... }
+   ============================================================ */
+const U = (k,label,f)=>({k,label,toBase:f,fromBase:f});
+const LIN = (k,label,f)=>U(k,label,f);
+// temperature special-cased
+
+const tools = [
+  // ---------- 1. LENGTH ----------
+  {id:"length", group:"Length & Distance", name:"Length converter (mm, cm, m, km, inch, ft, yd, mile)",
+    units:[LIN("mm","Millimeter (mm)",v=>v*0.001),LIN("cm","Centimeter (cm)",v=>v*0.01),LIN("m","Meter (m)",v=>v),
+           LIN("km","Kilometer (km)",v=>v*1000),LIN("in","Inch (in)",v=>v*0.0254),LIN("ft","Foot (ft)",v=>v*0.3048),
+           LIN("yd","Yard (yd)",v=>v*0.9144),LIN("mi","Mile (mi)",v=>v*1609.344),LIN("nmi","Nautical mile (nmi)",v=>v*1852)]},
+  {id:"metric", group:"Length & Distance", name:"Metric length (mm ↔ cm ↔ m ↔ km)",
+    units:[LIN("mm","mm",v=>v*0.001),LIN("cm","cm",v=>v*0.01),LIN("m","m",v=>v),LIN("km","km",v=>v*1000)]},
+  {id:"imperial", group:"Length & Distance", name:"Imperial length (inch ↔ ft ↔ yd ↔ mile)",
+    units:[LIN("in","inch",v=>v*0.0254),LIN("ft","foot",v=>v*0.3048),LIN("yd","yard",v=>v*0.9144),LIN("mi","mile",v=>v*1609.344)]},
+  {id:"pixel", group:"Length & Distance", name:"Pixel ↔ cm / inch / mm (at DPI)",
+    type:"pixel", units:[LIN("px","pixel",v=>v)]},
+
+  // ---------- 2. WEIGHT ----------
+  {id:"weight", group:"Weight & Mass", name:"Weight converter (kg, g, lb, oz, stone, ton)",
+    units:[LIN("kg","Kilogram (kg)",v=>v),LIN("g","Gram (g)",v=>v*0.001),LIN("mg","Milligram (mg)",v=>v*0.000001),
+           LIN("lb","Pound (lb)",v=>v*0.45359237),LIN("oz","Ounce (oz)",v=>v*0.0283495),
+           LIN("st","Stone (st)",v=>v*6.35029),LIN("t","Metric ton (t)",v=>v*1000),
+           LIN("us_ton","US short ton",v=>v*907.185),LIN("ct","Carat (ct)",v=>v*0.0002)]},
+
+  // ---------- 3. TEMPERATURE ----------
+  {id:"temp", group:"Temperature", name:"Temperature converter (°C ↔ °F ↔ K ↔ °R)", type:"temp"},
+
+  // ---------- 4. AREA ----------
+  {id:"area", group:"Area", name:"Area converter (m², ft², yd², acre, hectare, km², mile²)",
+    units:[LIN("m2","Square meter (m²)",v=>v),LIN("cm2","Square cm (cm²)",v=>v*0.0001),LIN("km2","Square km (km²)",v=>v*1e6),
+           LIN("ft2","Square foot (ft²)",v=>v*0.092903),LIN("yd2","Square yard (yd²)",v=>v*0.836127),
+           LIN("in2","Square inch (in²)",v=>v*0.00064516),LIN("acre","Acre",v=>v*4046.86),
+           LIN("ha","Hectare (ha)",v=>v*10000),LIN("mi2","Square mile (mi²)",v=>v*2589988)]},
+  {id:"land", group:"Area", name:"Land units (marla, kanal, bigha, guntha, cent, acre, sq ft)",
+    note:"Regional variants exist: small marla = 225 sq ft (Delhi), standard marla = 272.25 sq ft (Punjab/KP). Bigha varies by state (UP/Bihar 10890 sq ft, Rajasthan 5475 sq ft).",
+    units:[LIN("marla","Marla (272.25 sq ft)",v=>v*25.2928528),LIN("kanal","Kanal (20 marla)",v=>v*505.857056),
+           LIN("bigha","Bigha (0.25 acre)",v=>v*1011.713),LIN("guntha","Guntha (1,089 sq ft)",v=>v*101.1712428),
+           LIN("cent","Cent (1/100 acre)",v=>v*40.4685642),LIN("acre","Acre",v=>v*4046.8564224),
+           LIN("ft2","Square foot (ft²)",v=>v*0.09290304),LIN("m2","Square meter (m²)",v=>v)]},
+
+  // ---------- 5. VOLUME ----------
+  {id:"volume", group:"Volume", name:"Volume converter (L, ml, gal, qt, pt, cup, fl oz, tbsp, tsp)",
+    units:[LIN("l","Liter (L)",v=>v),LIN("ml","Milliliter (ml)",v=>v*0.001),LIN("m3","Cubic meter (m³)",v=>v*1000),
+           LIN("gal_us","US gallon",v=>v*3.78541),LIN("gal_uk","UK gallon",v=>v*4.54609),
+           LIN("qt","US quart",v=>v*0.946353),LIN("pt","US pint",v=>v*0.473176),
+           LIN("cup","US cup",v=>v*0.236588),LIN("floz","US fluid ounce",v=>v*0.0295735),
+           LIN("tbsp","Tablespoon",v=>v*0.0147868),LIN("tsp","Teaspoon",v=>v*0.00492892),
+           LIN("ft3","Cubic foot (ft³)",v=>v*28.3168)]},
+
+  // ---------- 6. SPEED ----------
+  {id:"speed", group:"Speed", name:"Speed converter (km/h, mph, m/s, knots, ft/s)",
+    units:[LIN("kmh","km/h",v=>v),LIN("mph","mph",v=>v*1.609344),LIN("ms","m/s",v=>v*3.6),
+           LIN("kn","knot",v=>v*1.852),LIN("fts","ft/s",v=>v*1.09728)]},
+
+  // ---------- 7. TIME ----------
+  {id:"time", group:"Time", name:"Time converter (ms, s, min, h, day, week, month, year)",
+    units:[LIN("ms","Millisecond",v=>v*0.001),LIN("s","Second",v=>v),LIN("min","Minute",v=>v*60),
+           LIN("h","Hour",v=>v*3600),LIN("d","Day",v=>v*86400),LIN("wk","Week",v=>v*604800),
+           LIN("mo","Month (30d)",v=>v*2592000),LIN("yr","Year (365d)",v=>v*31536000)]},
+
+  // ---------- 8. DATA ----------
+  {id:"data", group:"Data & Digital Storage", name:"Data storage (B, KB, MB, GB, TB, bit)",
+    units:[LIN("b","Byte",v=>v),LIN("kb","Kilobyte (KB)",v=>v*1024),LIN("mb","Megabyte (MB)",v=>v*1048576),
+           LIN("gb","Gigabyte (GB)",v=>v*1073741824),LIN("tb","Terabyte (TB)",v=>v*1099511627776),
+           LIN("bit","Bit",v=>v*0.125),LIN("kb_dec","Kilobit (kbit)",v=>v*125),LIN("mb_dec","Megabit (Mbit)",v=>v*125000)]},
+  {id:"speeddata", group:"Data & Digital Storage", name:"Data transfer speed (Mbps ↔ MB/s ↔ Gbps)",
+    units:[LIN("mbps","Megabit/s (Mbps)",v=>v),LIN("mbs","Megabyte/s (MB/s)",v=>v*8),
+           LIN("gbps","Gigabit/s (Gbps)",v=>v*1000),LIN("kbps","Kilobit/s (Kbps)",v=>v*0.001)]},
+
+  // ---------- 9. PRESSURE ----------
+  {id:"pressure", group:"Pressure", name:"Pressure converter (Pa, kPa, bar, PSI, atm, mmHg, MPa)",
+    units:[LIN("pa","Pascal (Pa)",v=>v),LIN("kpa","Kilopascal (kPa)",v=>v*1000),LIN("mpa","Megapascal (MPa)",v=>v*1e6),
+           LIN("bar","Bar",v=>v*100000),LIN("psi","PSI",v=>v*6894.76),LIN("atm","Atmosphere (atm)",v=>v*101325),
+           LIN("mmhg","mmHg",v=>v*133.322),LIN("torr","Torr",v=>v*133.322)]},
+
+  // ---------- 10. ENERGY & POWER ----------
+  {id:"energy", group:"Energy & Power", name:"Energy converter (J, kJ, cal, kcal, Wh, kWh, BTU)",
+    units:[LIN("j","Joule (J)",v=>v),LIN("kj","Kilojoule (kJ)",v=>v*1000),LIN("cal","Calorie (cal)",v=>v*4.184),
+           LIN("kcal","Kilocalorie (kcal)",v=>v*4184),LIN("wh","Watt-hour (Wh)",v=>v*3600),
+           LIN("kwh","Kilowatt-hour (kWh)",v=>v*3600000),LIN("btu","BTU",v=>v*1055.06),LIN("ev","Electronvolt (eV)",v=>v*1.602176634e-19)]},
+  {id:"power", group:"Energy & Power", name:"Power converter (W, kW, MW, HP, BTU/h)",
+    units:[LIN("w","Watt (W)",v=>v),LIN("kw","Kilowatt (kW)",v=>v*1000),LIN("mw","Megawatt (MW)",v=>v*1e6),
+           LIN("hp","Horsepower (hp)",v=>v*745.7),LIN("btuh","BTU/h",v=>v*0.293071),LIN("ps","Metric HP (PS)",v=>v*735.5)]},
+
+  // ---------- 11. FORCE ----------
+  {id:"force", group:"Force", name:"Force converter (N, kN, kgf, lbf, dyne)",
+    units:[LIN("n","Newton (N)",v=>v),LIN("kn","Kilonewton (kN)",v=>v*1000),LIN("kgf","Kilogram-force (kgf)",v=>v*9.80665),
+           LIN("lbf","Pound-force (lbf)",v=>v*4.44822),LIN("dyn","Dyne",v=>v*0.00001)]},
+
+  // ---------- 12. FUEL ----------
+  {id:"fuel", group:"Fuel Economy", name:"Fuel economy (MPG, L/100km, km/L)", type:"fuel"},
+
+  // ---------- 13. ANGLE ----------
+  {id:"angle", group:"Angle", name:"Angle converter (degree, radian, gradian, turn, arcmin)",
+    units:[LIN("deg","Degree (°)",v=>v),LIN("rad","Radian (rad)",v=>v*57.2958),LIN("grad","Gradian",v=>v*0.9),
+           LIN("turn","Turn",v=>v*360),LIN("arcmin","Arcminute (′)",v=>v/60),LIN("arcsec","Arcsecond (″)",v=>v/3600)]},
+
+  // ---------- 14. FREQUENCY ----------
+  {id:"freq", group:"Frequency", name:"Frequency converter (Hz, kHz, MHz, GHz, RPM)",
+    units:[LIN("hz","Hertz (Hz)",v=>v),LIN("khz","Kilohertz (kHz)",v=>v*1000),LIN("mhz","Megahertz (MHz)",v=>v*1e6),
+           LIN("ghz","Gigahertz (GHz)",v=>v*1e9),LIN("rpm","RPM",v=>v/60)]},
+
+  // ---------- 15. FLOW ----------
+  {id:"flow", group:"Flow Rate", name:"Flow rate (L/s, L/min, m³/h, GPM, CFM)",
+    units:[LIN("ls","Liter/second (L/s)",v=>v),LIN("lmin","Liter/minute (L/min)",v=>v/60),
+           LIN("m3h","m³/hour",v=>v/3.6),LIN("gpm","US gallon/minute (GPM)",v=>v*0.0630902),
+           LIN("cfm","Cubic foot/min (CFM)",v=>v*0.471947)]},
+
+  // ---------- 16. DENSITY ----------
+  {id:"density", group:"Density & Concentration", name:"Density (kg/m³, g/cm³, lb/ft³, g/L)",
+    units:[LIN("kgm3","kg/m³",v=>v),LIN("gcm3","g/cm³",v=>v*1000),LIN("lbft3","lb/ft³",v=>v*16.0185),
+           LIN("gl","g/L",v=>v),LIN("glb","lb/gal (US)",v=>v*119.826)]},
+  {id:"glucose", group:"Density & Concentration", name:"Blood sugar (mg/dL ↔ mmol/L)",
+    units:[LIN("mgdl","mg/dL",v=>v*0.055508),LIN("mmol","mmol/L",v=>v*1)]},
+
+  // ---------- 17. ELECTRICAL ----------
+  {id:"electrical", group:"Electrical", name:"Electrical units (A, mA, V, mV, Ω, kΩ, W, kW, F)",
+    units:[LIN("a","Ampere (A)",v=>v),LIN("ma","Milliampere (mA)",v=>v*0.001),
+           LIN("v","Volt (V)",v=>v),LIN("mv","Millivolt (mV)",v=>v*0.001),
+           LIN("ohm","Ohm (Ω)",v=>v),LIN("kohm","Kilo-ohm (kΩ)",v=>v*1000),
+           LIN("w","Watt (W)",v=>v),LIN("kw","Kilowatt (kW)",v=>v*1000),
+           LIN("va","Volt-ampere (VA)",v=>v)]},
+
+  // ---------- 18. RADIATION ----------
+  {id:"radiation", group:"Radiation", name:"Radiation (Bq, Ci, Gy, rad, Sv, rem)",
+    units:[LIN("bq","Becquerel (Bq)",v=>v),LIN("ci","Curie (Ci)",v=>v*3.7e10),
+           LIN("gy","Gray (Gy)",v=>v),LIN("rad","Rad",v=>v*0.01),
+           LIN("sv","Sievert (Sv)",v=>v),LIN("rem","Rem",v=>v*0.01)]},
+
+  // ---------- 19. SHOE / RING / SIZE ----------
+  {id:"shoes", group:"Shoe / Clothing / Ring Sizes", name:"Shoe size (US ↔ EU ↔ UK)", type:"shoe"},
+  {id:"ring", group:"Shoe / Clothing / Ring Sizes", name:"Ring size (US ↔ UK ↔ EU ↔ mm)", type:"ring"},
+
+  // ---------- 20. COOKING ----------
+  {id:"cooking", group:"Cooking & Recipes", name:"Cooking (cups ↔ grams ↔ ml ↔ tbsp ↔ oz)",
+    units:[LIN("cup","Cup",v=>v*236.588),LIN("g","Gram (g)",v=>v),LIN("ml","Milliliter (ml)",v=>v*1.0),
+           LIN("tbsp","Tablespoon",v=>v*14.7868),LIN("tsp","Teaspoon",v=>v*4.92892),
+           LIN("oz","Ounce (oz)",v=>v*28.3495),LIN("lb","Pound (lb)",v=>v*453.592)]},
+  {id:"oven", group:"Cooking & Recipes", name:"Oven temperature (°C ↔ °F ↔ gas mark)", type:"oven"},
+
+  // ---------- 21. CURRENCY & FINANCE ----------
+  {id:"currency", group:"Currency & Finance", name:"Currency converter (editable rates)", type:"currency"},
+  {id:"loan", group:"Currency & Finance", name:"Loan / EMI calculator", type:"loan"},
+  {id:"compound", group:"Currency & Finance", name:"Compound interest calculator", type:"compound"},
+  {id:"vat", group:"Currency & Finance", name:"VAT / GST calculator", type:"vat"},
+  {id:"tip", group:"Currency & Finance", name:"Tip calculator", type:"tip"},
+  {id:"salary", group:"Currency & Finance", name:"Salary ↔ hourly converter", type:"salary"},
+
+  // ---------- 22. HEALTH ----------
+  {id:"bmi", group:"Health & Fitness", name:"BMI calculator", type:"bmi"},
+  {id:"bmr", group:"Health & Fitness", name:"BMR / TDEE calorie calculator", type:"bmr"},
+  {id:"bodyfat", group:"Health & Fitness", name:"Body fat calculator", type:"bodyfat"},
+  {id:"water", group:"Health & Fitness", name:"Water intake calculator", type:"water"},
+  {id:"pace", group:"Health & Fitness", name:"Running pace calculator", type:"pace"},
+
+  // ---------- 23. DATE & TIME ----------
+  {id:"age", group:"Date & Time", name:"Age calculator", type:"age"},
+  {id:"datediff", group:"Date & Time", name:"Date difference calculator", type:"datediff"},
+  {id:"countdown", group:"Date & Time", name:"Countdown to a date", type:"countdown"},
+  {id:"tz", group:"Date & Time", name:"Time zone converter", type:"tz"},
+
+  // ---------- 24. MATH ----------
+  {id:"percent", group:"Math & General", name:"Percentage calculator", type:"percent"},
+  {id:"fraction", group:"Math & General", name:"Fraction ↔ decimal converter", type:"fraction"},
+  {id:"gpa", group:"Math & General", name:"GPA calculator", type:"gpa"},
+  {id:"sci", group:"Math & General", name:"Scientific calculator", type:"sci"},
+
+  // ---------- 25. CONSTRUCTION ----------
+  {id:"concrete", group:"Construction & Land", name:"Concrete volume calculator", type:"concrete"},
+  {id:"paint", group:"Construction & Land", name:"Paint quantity calculator", type:"paint"},
+  {id:"tile", group:"Construction & Land", name:"Tile calculator", type:"tile"},
+
+  // ---------- 26. INDUSTRIAL ----------
+  {id:"torque", group:"Industrial & Engineering", name:"Torque (Nm ↔ lb-ft ↔ kg-m)",
+    units:[LIN("nm","Newton-meter (Nm)",v=>v),LIN("lbft","Pound-foot (lb-ft)",v=>v*1.35582),
+           LIN("kgm","Kilogram-meter (kg-m)",v=>v*9.80665),LIN("lbin","Pound-inch (lb-in)",v=>v*0.112985)]},
+  {id:"awg", group:"Industrial & Engineering", name:"Wire gauge (AWG ↔ mm²)", type:"awg"},
+
+  // ---------- 27. TYPOGRAPHY ----------
+  {id:"ptpx", group:"Typography & Design", name:"Font size (pt ↔ px ↔ em ↔ rem)", type:"ptpx"},
+
+  // ---------- 28. NAUTICAL ----------
+  {id:"nautical", group:"Nautical & Sports", name:"Nautical (knots ↔ km/h ↔ mph, nautical mile)",
+    units:[LIN("kn","Knot (nautical mile/h)",v=>v*1852),LIN("kmh","km/h",v=>v*1000),
+           LIN("mph","mph",v=>v*1609.344),LIN("nm","Nautical mile (1852 m)",v=>v*1852),
+           LIN("m","Meter",v=>v*1)]},
+
+  // ---------- 29. NUMBER BASES ----------
+  {id:"base", group:"Number & Base", name:"Number base converter (bin ↔ dec ↔ hex ↔ oct)", type:"base"},
+  {id:"roman", group:"Number & Base", name:"Roman numeral converter", type:"roman"},
+
+  // ---------- 30. MISC ----------
+  {id:"paper", group:"Misc Everyday", name:"Paper size (A4, Letter, Legal → mm)", type:"paper"}
+];
+
+/* ============================================================
+   RENDER DROPDOWN (grouped by category)
+   ============================================================ */
+const sel = document.getElementById("toolSelect");
+const groups = {};
+tools.forEach(t=>{ (groups[t.group] = groups[t.group]||[]).push(t); });
+Object.keys(groups).forEach(g=>{
+  const og = document.createElement("optgroup");
+  og.label = g;
+  groups[g].forEach(t=>{
+    const o = document.createElement("option");
+    o.value = t.id; o.textContent = t.name; og.appendChild(o);
+  });
+  sel.appendChild(og);
+});
+
+/* ============================================================
+   HELPERS
+   ============================================================ */
+const card = document.getElementById("card");
+const fmt = n => {
+  if (!isFinite(n)) return "—";
+  if (n === 0) return "0";
+  const a = Math.abs(n);
+  if (a >= 1e9 || a < 1e-6) return n.toExponential(4);
+  return Number(n.toPrecision(10)).toLocaleString(undefined,{maximumFractionDigits:8});
+};
+const el = (html)=>{ const d=document.createElement("div"); d.innerHTML=html.trim(); return d.firstChild; };
+
+/* ============================================================
+   UNIT CONVERTER (generic)
+   ============================================================ */
+function renderUnit(t){
+  const opts = t.units.map((u,i)=>`<option value="${u.k}">${u.label}</option>`).join("");
+  card.innerHTML = `
+    <span class="badge">${t.group}</span>
+    <h2>${t.name}</h2>
+    <p class="sub">Enter a value and choose units.</p>
+    ${t.note?`<div class="note-box">${t.note}</div>`:""}
+    <div class="row">
+      <div class="field"><label>Value</label><input id="uVal" type="number" value="1" step="any"></div>
+      <div class="field"><label>From</label><select id="uFrom">${opts}</select></div>
+      <button class="swap" id="uSwap" title="Swap">⇄</button>
+      <div class="field"><label>To</label><select id="uTo">${opts}</select></div>
+    </div>
+    <div class="result"><div class="big" id="uOut">—</div><div class="small" id="uSub"></div></div>
+    <div class="quick" id="uQuick"></div>`;
+  if (t.units.length > 1) document.getElementById("uTo").selectedIndex = 1;
+  const val = document.getElementById("uVal"), from=document.getElementById("uFrom"),
+        to=document.getElementById("uTo"), out=document.getElementById("uOut"), sub=document.getElementById("uSub");
+  function calc(){
+    const v = parseFloat(val.value); if (isNaN(v)) { out.textContent="—"; sub.textContent=""; return; }
+    const f = t.units.find(u=>u.k===from.value), tt = t.units.find(u=>u.k===to.value);
+    const base = f.toBase(v); const res = tt.fromBase(base);
+    out.textContent = `${fmt(res)} ${tt.label}`;
+    sub.textContent = `${fmt(v)} ${f.label} = ${fmt(res)} ${tt.label}`;
+  }
+  [val,from,to].forEach(e=>e.addEventListener("input",calc));
+  document.getElementById("uSwap").onclick = ()=>{ const a=from.value; from.value=to.value; to.value=a; calc(); };
+  // quick presets
+  const q = document.getElementById("uQuick");
+  [1,10,100,1000].forEach(n=>{ const b=document.createElement("button"); b.textContent=n; b.onclick=()=>{val.value=n;calc();}; q.appendChild(b); });
+  calc();
+}
+
+/* ---------- Temperature ---------- */
+function renderTemp(t){
+  const units=[["c","Celsius (°C)"],["f","Fahrenheit (°F)"],["k","Kelvin (K)"],["r","Rankine (°R)"]];
+  const opts=units.map(u=>`<option value="${u[0]}">${u[1]}</option>`).join("");
+  card.innerHTML=`
+    <span class="badge">${t.group}</span><h2>${t.name}</h2>
+    <p class="sub">Convert between temperature scales.</p>
+    <div class="row">
+      <div class="field"><label>Value</label><input id="tVal" type="number" value="100" step="any"></div>
+      <div class="field"><label>From</label><select id="tFrom">${opts}</select></div>
+      <button class="swap" id="tSwap">⇄</button>
+      <div class="field"><label>To</label><select id="tTo">${opts}</select></div>
+    </div>
+    <div class="result"><div class="big" id="tOut">—</div><div class="small" id="tSub"></div></div>`;
+  document.getElementById("tTo").value="f";
+  const toK={c:v=>v+273.15,f:v=>(v+459.67)*5/9,k:v=>v,r:v=>v*5/9};
+  const fromK={c:v=>v-273.15,f:v=>v*9/5-459.67,k:v=>v,r:v=>v*9/5};
+  const val=document.getElementById("tVal"),from=document.getElementById("tFrom"),to=document.getElementById("tTo"),
+        out=document.getElementById("tOut"),sub=document.getElementById("tSub");
+  const label={c:"°C",f:"°F",k:"K",r:"°R"};
+  function calc(){
+    const v=parseFloat(val.value); if(isNaN(v)){out.textContent="—";return;}
+    const res=fromK[to.value](toK[from.value](v));
+    out.textContent=`${fmt(res)} ${label[to.value]}`;
+    sub.textContent=`${fmt(v)} ${label[from.value]} = ${fmt(res)} ${label[to.value]}`;
+  }
+  [val,from,to].forEach(e=>e.addEventListener("input",calc));
+  document.getElementById("tSwap").onclick=()=>{const a=from.value;from.value=to.value;to.value=a;calc();};
+  calc();
+}
+
+/* ---------- Pixel ---------- */
+function renderPixel(t){
+  card.innerHTML=`
+    <span class="badge">${t.group}</span><h2>${t.name}</h2>
+    <p class="sub">Convert pixels to physical length at a given DPI.</p>
+    <div class="row">
+      <div class="field"><label>Pixels (px)</label><input id="pxVal" type="number" value="100" step="any"></div>
+      <div class="field"><label>DPI</label><input id="pxDpi" type="number" value="96" step="any"></div>
+    </div>
+    <div class="result"><div class="big" id="pxOut">—</div><div class="small" id="pxSub"></div></div>`;
+  const calc=()=>{
+    const px=parseFloat(pxVal.value),dpi=parseFloat(pxDpi.value);
+    if(isNaN(px)||isNaN(dpi)||dpi<=0){pxOut.textContent="—";return;}
+    const inch=px/dpi, cm=inch*2.54, mm=inch*25.4;
+    pxOut.textContent=`${fmt(inch)} in = ${fmt(cm)} cm = ${fmt(mm)} mm`;
+    pxSub.textContent=`${fmt(px)} px at ${dpi} DPI`;
+  };
+  ["pxVal","pxDpi"].forEach(id=>document.getElementById(id).addEventListener("input",calc)); calc();
+}
+
+/* ---------- Fuel economy ---------- */
+function renderFuel(t){
+  card.innerHTML=`
+    <span class="badge">${t.group}</span><h2>${t.name}</h2>
+    <p class="sub">Fuel consumption ↔ economy.</p>
+    <div class="row">
+      <div class="field"><label>Value</label><input id="fVal" type="number" value="30" step="any"></div>
+      <div class="field"><label>Unit</label><select id="fUnit">
+        <option value="mpg">MPG (US)</option><option value="l100">L/100 km</option><option value="kml">km/L</option></select></div>
+    </div>
+    <div class="result"><div class="big" id="fOut">—</div><div class="small" id="fSub"></div></div>`;
+  const calc=()=>{
+    const v=parseFloat(fVal.value); if(isNaN(v)){fOut.textContent="—";return;}
+    let l100;
+    if(fUnit.value==="mpg") l100 = 235.215/v;
+    else if(fUnit.value==="kml") l100 = 100/v;
+    else l100 = v;
+    const mpg=235.215/l100, kml=100/l100;
+    fOut.textContent=`${fmt(mpg)} MPG · ${fmt(l100)} L/100km · ${fmt(kml)} km/L`;
+    fSub.textContent=`from ${v} ${fUnit.value}`;
+  };
+  ["fVal","fUnit"].forEach(id=>document.getElementById(id).addEventListener("input",calc)); calc();
+}
+
+/* ---------- Shoe size ---------- */
+function renderShoe(t){
+  card.innerHTML=`
+    <span class="badge">${t.group}</span><h2>${t.name}</h2>
+    <p class="sub">Approximate adult size conversion.</p>
+    <div class="row">
+      <div class="field"><label>Size</label><input id="sVal" type="number" value="9" step="0.5"></div>
+      <div class="field"><label>From</label><select id="sFrom">
+        <option value="usm">US Men</option><option value="usw">US Women</option>
+        <option value="eu">EU</option><option value="uk">UK</option></select></div>
+    </div>
+    <div class="result"><div class="big" id="sOut">—</div><div class="small" id="sSub"></div></div>`;
+  const calc=()=>{
+    const v=parseFloat(sVal.value); if(isNaN(v)){sOut.textContent="—";return;}
+    let eu;
+    if(sFrom.value==="usm") eu=v*1.27+33.5;
+    else if(sFrom.value==="usw") eu=v*1.27+30.5;
+    else if(sFrom.value==="uk") eu=v*1.27+34.5;
+    else eu=v;
+    const usm=(eu-33.5)/1.27, usw=(eu-30.5)/1.27, uk=(eu-34.5)/1.27;
+    sOut.textContent=`US Men ${fmt(usm)} · US Women ${fmt(usw)} · EU ${fmt(eu)} · UK ${fmt(uk)}`;
+    sSub.textContent="Approximate — brands vary.";
+  };
+  ["sVal","sFrom"].forEach(id=>document.getElementById(id).addEventListener("input",calc)); calc();
+}
+
+/* ---------- Ring size ---------- */
+function renderRing(t){
+  card.innerHTML=`
+    <span class="badge">${t.group}</span><h2>${t.name}</h2>
+    <p class="sub">Enter inner diameter in mm (or pick a US size and convert back).</p>
+    <div class="row">
+      <div class="field"><label>Diameter (mm)</label><input id="rVal" type="number" value="18" step="0.1"></div>
+      <div class="field"><label>or US size</label><input id="rUS" type="number" value="7" step="0.25"></div>
+    </div>
+    <div class="result"><div class="big" id="rOut">—</div><div class="small" id="rSub"></div></div>`;
+  // US ring size: inner diameter (mm) = 11.63 + 0.8128 * US size
+  // (US size 3 = 14.05 mm, size 7 = 17.32 mm, size 12 = 21.38 mm)
+  const usFromMm = d => (d - 11.63) / 0.8128;
+  const mmFromUs = u => 11.63 + 0.8128 * u;
+  const euFromMm = d => d - 39.7;   // EU size = circumference(mm) - 39.7
+  const calc=()=>{
+    const d=parseFloat(rVal.value); if(isNaN(d)){rOut.textContent="—";return;}
+    const us=usFromMm(d), uk=us, eu=euFromMm(d);
+    rOut.textContent=`US ≈ ${fmt(us)} · UK ≈ ${fmt(uk)} · EU ≈ ${fmt(eu)} · ${fmt(d)} mm`;
+    rSub.textContent="Approximate — use a ring sizer for accuracy.";
+  };
+  const calcFromUS=()=>{
+    const u=parseFloat(rUS.value); if(isNaN(u)){rOut.textContent="—";return;}
+    rVal.value=Number(mmFromUs(u).toFixed(2)); calc();
+  };
+  rVal.addEventListener("input",calc); rUS.addEventListener("input",calcFromUS); calc();
+}
+
+/* ---------- Oven temp ---------- */
+function renderOven(t){
+  card.innerHTML=`
+    <span class="badge">${t.group}</span><h2>${t.name}</h2>
+    <p class="sub">Oven temperature conversion.</p>
+    <div class="row">
+      <div class="field"><label>Value</label><input id="oVal" type="number" value="180" step="any"></div>
+      <div class="field"><label>From</label><select id="oFrom"><option value="c">°C</option><option value="f">°F</option><option value="g">Gas mark</option></select></div>
+    </div>
+    <div class="result"><div class="big" id="oOut">—</div><div class="small" id="oSub"></div></div>`;
+  // Gas mark -> °C (standard UK gas mark scale)
+  const gasToC=g=>({0:135,1:140,2:150,3:165,4:180,5:190,6:200,7:220,8:230,9:240}[g]??250);
+  // °C -> nearest gas mark (using the same table)
+  const cToGas=c=>{const t=[[0,135],[1,140],[2,150],[3,165],[4,180],[5,190],[6,200],[7,220],[8,230],[9,240]];
+    let best=0,bd=Infinity; t.forEach(([g,v])=>{const d=Math.abs(v-c); if(d<bd){bd=d;best=g;}}); return best;};
+  const calc=()=>{
+    const v=parseFloat(oVal.value); if(isNaN(v)){oOut.textContent="—";return;}
+    let c;
+    if(oFrom.value==="c") c=v; else if(oFrom.value==="f") c=(v-32)*5/9; else c=gasToC(Math.round(v));
+    const f=c*9/5+32; const g=cToGas(c);
+    oOut.textContent=`${fmt(c)} °C = ${fmt(f)} °F ≈ Gas ${g}`;
+    oSub.textContent="Oven temps are approximate.";
+  };
+  ["oVal","oFrom"].forEach(id=>document.getElementById(id).addEventListener("input",calc)); calc();
+}
+
+/* ---------- Currency (editable rates, base USD) ---------- */
+function renderCurrency(t){
+  const cur=[["USD","US Dollar"],["EUR","Euro"],["GBP","British Pound"],["INR","Indian Rupee"],
+             ["PKR","Pakistani Rupee"],["JPY","Japanese Yen"],["CNY","Chinese Yuan"],["AUD","Australian Dollar"],
+             ["CAD","Canadian Dollar"],["AED","UAE Dirham"],["SAR","Saudi Riyal"],["BDT","Bangladeshi Taka"],
+             ["NGN","Nigerian Naira"],["ZAR","South African Rand"],["BRL","Brazilian Real"],["TRY","Turkish Lira"]];
+  const opts=cur.map(c=>`<option value="${c[0]}">${c[0]} — ${c[1]}</option>`).join("");
+  card.innerHTML=`
+    <span class="badge">${t.group}</span><h2>${t.name}</h2>
+    <p class="sub">Rates are editable placeholders — update them to your live rates.</p>
+    <div class="row">
+      <div class="field"><label>Amount</label><input id="cVal" type="number" value="100" step="any"></div>
+      <div class="field"><label>From</label><select id="cFrom">${opts}</select></div>
+      <button class="swap" id="cSwap">⇄</button>
+      <div class="field"><label>To</label><select id="cTo">${opts}</select></div>
+    </div>
+    <div class="result"><div class="big" id="cOut">—</div><div class="small" id="cSub"></div></div>
+    <div class="row" style="margin-top:14px"><div class="field"><label>Rate (1 From = ? To)</label>
+      <input id="cRate" type="number" step="any" placeholder="type current rate"></div></div>`;
+  const rateBox=document.getElementById("cRate");
+  document.getElementById("cTo").value="EUR";
+  const calc=()=>{
+    const v=parseFloat(cVal.value); if(isNaN(v)){cOut.textContent="—";return;}
+    let rate=parseFloat(rateBox.value);
+    if(isNaN(rate)){ cOut.textContent="Enter the current rate above"; cSub.textContent=""; return; }
+    cOut.textContent=`${fmt(v*rate)} ${cTo.value}`;
+    cSub.textContent=`${fmt(v)} ${cFrom.value} × ${rate}`;
+  };
+  ["cVal","cFrom","cTo","cRate"].forEach(id=>document.getElementById(id).addEventListener("input",calc));
+  document.getElementById("cSwap").onclick=()=>{const a=cFrom.value;cFrom.value=cTo.value;cTo.value=a;rateBox.value="";calc();};
+  calc();
+}
+
+/* ---------- Loan / EMI ---------- */
+function renderLoan(t){
+  card.innerHTML=`
+    <span class="badge">${t.group}</span><h2>${t.name}</h2>
+    <p class="sub">Monthly payment for a fixed-rate loan.</p>
+    <div class="row">
+      <div class="field"><label>Loan amount</label><input id="lAmt" type="number" value="200000"></div>
+      <div class="field"><label>Annual interest %</label><input id="lRate" type="number" value="7.5" step="0.01"></div>
+      <div class="field"><label>Years</label><input id="lYears" type="number" value="15"></div>
+    </div>
+    <div class="result"><div class="big" id="lOut">—</div><div class="small" id="lSub"></div></div>`;
+  const calc=()=>{
+    const P=parseFloat(lAmt.value),r=parseFloat(lRate.value)/100/12,n=parseFloat(lYears.value)*12;
+    if([P,r,n].some(isNaN)||n<=0){lOut.textContent="—";return;}
+    const m = r===0 ? P/n : P*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1);
+    lOut.textContent=`${fmt(m)} / month`;
+    lSub.textContent=`Total paid ${fmt(m*n)} · Interest ${fmt(m*n-P)}`;
+  };
+  ["lAmt","lRate","lYears"].forEach(id=>document.getElementById(id).addEventListener("input",calc)); calc();
+}
+
+/* ---------- Compound interest ---------- */
+function renderCompound(t){
+  card.innerHTML=`
+    <span class="badge">${t.group}</span><h2>${t.name}</h2>
+    <p class="sub">Future value with compounding.</p>
+    <div class="row">
+      <div class="field"><label>Principal</label><input id="ciP" type="number" value="10000"></div>
+      <div class="field"><label>Annual rate %</label><input id="ciR" type="number" value="8" step="0.01"></div>
+      <div class="field"><label>Years</label><input id="ciY" type="number" value="10"></div>
+      <div class="field"><label>Compounds/year</label><input id="ciN" type="number" value="12"></div>
+    </div>
+    <div class="result"><div class="big" id="ciOut">—</div><div class="small" id="ciSub"></div></div>`;
+  const calc=()=>{
+    const P=parseFloat(ciP.value),r=parseFloat(ciR.value)/100,y=parseFloat(ciY.value),n=parseFloat(ciN.value);
+    if([P,r,y,n].some(isNaN)||n<=0){ciOut.textContent="—";return;}
+    const A=P*Math.pow(1+r/n,n*y);
+    ciOut.textContent=`${fmt(A)}`;
+    ciSub.textContent=`Interest earned ${fmt(A-P)}`;
+  };
+  ["ciP","ciR","ciY","ciN"].forEach(id=>document.getElementById(id).addEventListener("input",calc)); calc();
+}
+
+/* ---------- VAT ---------- */
+function renderVat(t){
+  card.innerHTML=`
+    <span class="badge">${t.group}</span><h2>${t.name}</h2>
+    <p class="sub">Add or remove VAT/GST.</p>
+    <div class="row">
+      <div class="field"><label>Amount</label><input id="vAmt" type="number" value="100"></div>
+      <div class="field"><label>VAT %</label><input id="vRate" type="number" value="20" step="0.1"></div>
+      <div class="field"><label>Mode</label><select id="vMode"><option value="add">Add VAT</option><option value="rem">Remove VAT</option></select></div>
+    </div>
+    <div class="result"><div class="big" id="vOut">—</div><div class="small" id="vSub"></div></div>`;
+  const calc=()=>{
+    const a=parseFloat(vAmt.value),r=parseFloat(vRate.value)/100;
+    if([a,r].some(isNaN)){vOut.textContent="—";return;}
+    if(vMode.value==="add"){ vOut.textContent=`${fmt(a*(1+r))}`; vSub.textContent=`VAT ${fmt(a*r)} on ${fmt(a)}`; }
+    else { vOut.textContent=`${fmt(a/(1+r))}`; vSub.textContent=`VAT ${fmt(a-a/(1+r))} included`; }
+  };
+  ["vAmt","vRate","vMode"].forEach(id=>document.getElementById(id).addEventListener("input",calc)); calc();
+}
+
+/* ---------- Tip ---------- */
+function renderTip(t){
+  card.innerHTML=`
+    <span class="badge">${t.group}</span><h2>${t.name}</h2>
+    <p class="sub">Split a bill with tip.</p>
+    <div class="row">
+      <div class="field"><label>Bill amount</label><input id="tpAmt" type="number" value="50"></div>
+      <div class="field"><label>Tip %</label><input id="tpRate" type="number" value="15"></div>
+      <div class="field"><label>People</label><input id="tpPpl" type="number" value="2" min="1"></div>
+    </div>
+    <div class="result"><div class="big" id="tpOut">—</div><div class="small" id="tpSub"></div></div>`;
+  const calc=()=>{
+    const a=parseFloat(tpAmt.value),r=parseFloat(tpRate.value)/100,p=parseFloat(tpPpl.value)||1;
+    if([a,r].some(isNaN)){tpOut.textContent="—";return;}
+    const total=a*(1+r);
+    tpOut.textContent=`${fmt(total/p)} per person`;
+    tpSub.textContent=`Total ${fmt(total)} · Tip ${fmt(a*r)}`;
+  };
+  ["tpAmt","tpRate","tpPpl"].forEach(id=>document.getElementById(id).addEventListener("input",calc)); calc();
+}
+
+/* ---------- Salary ↔ hourly ---------- */
+function renderSalary(t){
+  card.innerHTML=`
+    <span class="badge">${t.group}</span><h2>${t.name}</h2>
+    <p class="sub">Convert annual salary to hourly (and back).</p>
+    <div class="row">
+      <div class="field"><label>Amount</label><input id="saVal" type="number" value="60000"></div>
+      <div class="field"><label>Is this…</label><select id="saMode">
+        <option value="annual">Annual salary</option><option value="hourly">Hourly rate</option></select></div>
+      <div class="field"><label>Hours/week</label><input id="saH" type="number" value="40"></div>
+    </div>
+    <div class="result"><div class="big" id="saOut">—</div><div class="small" id="saSub"></div></div>`;
+  const calc=()=>{
+    const v=parseFloat(saVal.value),h=parseFloat(saH.value)||40;
+    if(isNaN(v)){saOut.textContent="—";return;}
+    if(saMode.value==="annual"){ const hr=v/(h*52); saOut.textContent=`${fmt(hr)} / hour`; saSub.textContent=`${fmt(hr*8)} per 8h day · ${fmt(v/12)} per month`; }
+    else { const an=v*h*52; saOut.textContent=`${fmt(an)} / year`; saSub.textContent=`${fmt(an/12)} per month`; }
+  };
+  ["saVal","saMode","saH"].forEach(id=>document.getElementById(id).addEventListener("input",calc)); calc();
+}
+
+/* ---------- BMI ---------- */
+function renderBmi(t){
+  card.innerHTML=`
+    <span class="badge">${t.group}</span><h2>${t.name}</h2>
+    <p class="sub">Body Mass Index.</p>
+    <div class="row">
+      <div class="field"><label>Weight (kg)</label><input id="bW" type="number" value="70"></div>
+      <div class="field"><label>Height (cm)</label><input id="bH" type="number" value="170"></div>
+    </div>
+    <div class="result"><div class="big" id="bOut">—</div><div class="small" id="bSub"></div></div>`;
+  const calc=()=>{
+    const w=parseFloat(bW.value),h=parseFloat(bH.value)/100;
+    if([w,h].some(isNaN)||h<=0){bOut.textContent="—";return;}
+    const bmi=w/(h*h); let cat=bmi<18.5?"Underweight":bmi<25?"Normal":bmi<30?"Overweight":"Obese";
+    bOut.textContent=`BMI ${fmt(bmi)} — ${cat}`;
+    bSub.textContent="";
+  };
+  ["bW","bH"].forEach(id=>document.getElementById(id).addEventListener("input",calc)); calc();
+}
+
+/* ---------- BMR / TDEE ---------- */
+function renderBmr(t){
+  card.innerHTML=`
+    <span class="badge">${t.group}</span><h2>${t.name}</h2>
+    <p class="sub">Mifflin-St Jeor equation.</p>
+    <div class="row">
+      <div class="field"><label>Age</label><input id="brAge" type="number" value="30"></div>
+      <div class="field"><label>Sex</label><select id="brSex"><option value="m">Male</option><option value="f">Female</option></select></div>
+      <div class="field"><label>Weight (kg)</label><input id="brW" type="number" value="70"></div>
+      <div class="field"><label>Height (cm)</label><input id="brH" type="number" value="170"></div>
+      <div class="field"><label>Activity</label><select id="brAct">
+        <option value="1.2">Sedentary</option><option value="1.375">Light</option><option value="1.55">Moderate</option>
+        <option value="1.725">Active</option><option value="1.9">Very active</option></select></div>
+    </div>
+    <div class="result"><div class="big" id="brOut">—</div><div class="small" id="brSub"></div></div>`;
+  const calc=()=>{
+    const a=parseFloat(brAge.value),w=parseFloat(brW.value),h=parseFloat(brH.value),act=parseFloat(brAct.value);
+    if([a,w,h].some(isNaN)){brOut.textContent="—";return;}
+    let bmr = 10*w + 6.25*h - 5*a + (brSex.value==="m"?5:-161);
+    brOut.textContent=`BMR ${fmt(bmr)} kcal/day`;
+    brSub.textContent=`Maintenance (TDEE) ${fmt(bmr*act)} kcal/day`;
+  };
+  ["brAge","brSex","brW","brH","brAct"].forEach(id=>document.getElementById(id).addEventListener("input",calc)); calc();
+}
+
+/* ---------- Body fat (US Navy) ---------- */
+function renderBodyfat(t){
+  card.innerHTML=`
+    <span class="badge">${t.group}</span><h2>${t.name}</h2>
+    <p class="sub">US Navy method (circumference in cm).</p>
+    <div class="row">
+      <div class="field"><label>Sex</label><select id="bfSex"><option value="m">Male</option><option value="f">Female</option></select></div>
+      <div class="field"><label>Height (cm)</label><input id="bfH" type="number" value="170"></div>
+      <div class="field"><label>Neck (cm)</label><input id="bfN" type="number" value="38"></div>
+      <div class="field"><label>Waist (cm)</label><input id="bfW" type="number" value="80"></div>
+      <div class="field"><label>Hip (cm, women)</label><input id="bfHip" type="number" value="90"></div>
+    </div>
+    <div class="result"><div class="big" id="bfOut">—</div><div class="small" id="bfSub"></div></div>`;
+  const calc=()=>{
+    const h=parseFloat(bfH.value),n=parseFloat(bfN.value),w=parseFloat(bfW.value),hip=parseFloat(bfHip.value);
+    if([h,n,w].some(isNaN)){bfOut.textContent="—";return;}
+    // US Navy circumference method (all measurements in cm)
+    // Male:  BF% = 495 / (1.0324 - 0.19077*log10(waist-neck) + 0.15456*log10(height)) - 450
+    // Female:BF% = 495 / (1.29579 - 0.35004*log10(waist+hip-neck) + 0.22100*log10(height)) - 450
+    let bf;
+    if(bfSex.value==="m"){
+      bf = 495/(1.0324 - 0.19077*Math.log10(w-n) + 0.15456*Math.log10(h)) - 450;
+    } else {
+      bf = 495/(1.29579 - 0.35004*Math.log10(w+hip-n) + 0.22100*Math.log10(h)) - 450;
+    }
+    bfOut.textContent=`${fmt(bf)}% body fat`;
+    bfSub.textContent="Approximate estimate — US Navy circumference method.";
+  };
+  ["bfSex","bfH","bfN","bfW","bfHip"].forEach(id=>document.getElementById(id).addEventListener("input",calc)); calc();
+}
+
+/* ---------- Water intake ---------- */
+function renderWater(t){
+  card.innerHTML=`
+    <span class="badge">${t.group}</span><h2>${t.name}</h2>
+    <p class="sub">Rough daily water target.</p>
+    <div class="row">
+      <div class="field"><label>Weight (kg)</label><input id="wW" type="number" value="70"></div>
+      <div class="field"><label>Exercise (min/day)</label><input id="wE" type="number" value="30"></div>
+    </div>
+    <div class="result"><div class="big" id="wOut">—</div><div class="small" id="wSub"></div></div>`;
+  const calc=()=>{
+    const w=parseFloat(wW.value),e=parseFloat(wE.value)||0;
+    if(isNaN(w)){wOut.textContent="—";return;}
+    const ml = w*35 + e*12;
+    wOut.textContent=`${fmt(ml)} ml/day (${fmt(ml/250)} cups)`;
+    wSub.textContent="Estimate — adjust for climate and activity.";
+  };
+  ["wW","wE"].forEach(id=>document.getElementById(id).addEventListener("input",calc)); calc();
+}
+
+/* ---------- Pace ---------- */
+function renderPace(t){
+  card.innerHTML=`
+    <span class="badge">${t.group}</span><h2>${t.name}</h2>
+    <p class="sub">Running pace from distance and time.</p>
+    <div class="row">
+      <div class="field"><label>Distance (km)</label><input id="pDist" type="number" value="10" step="0.01"></div>
+      <div class="field"><label>Time (min)</label><input id="pTime" type="number" value="50"></div>
+    </div>
+    <div class="result"><div class="big" id="pOut">—</div><div class="small" id="pSub"></div></div>`;
+  const calc=()=>{
+    const d=parseFloat(pDist.value),tm=parseFloat(pTime.value);
+    if([d,tm].some(isNaN)||d<=0){pOut.textContent="—";return;}
+    const pace=tm/d; const min=Math.floor(pace), sec=Math.round((pace-min)*60);
+    const perMile=pace*1.609344; const mm=Math.floor(perMile), ss=Math.round((perMile-mm)*60);
+    pOut.textContent=`${min}:${String(sec).padStart(2,"0")} /km`;
+    pSub.textContent=`${mm}:${String(ss).padStart(2,"0")} /mile · speed ${fmt(d/(tm/60))} km/h`;
+  };
+  ["pDist","pTime"].forEach(id=>document.getElementById(id).addEventListener("input",calc)); calc();
+}
+
+/* ---------- Age ---------- */
+function renderAge(t){
+  const today=new Date().toISOString().slice(0,10);
+  card.innerHTML=`
+    <span class="badge">${t.group}</span><h2>${t.name}</h2>
+    <p class="sub">Exact age from a birth date.</p>
+    <div class="row"><div class="field"><label>Date of birth</label><input id="agDate" type="date" value="1995-06-15"></div></div>
+    <div class="result"><div class="big" id="agOut">—</div><div class="small" id="agSub"></div></div>`;
+  const calc=()=>{
+    const b=new Date(agDate.value); if(isNaN(b)){agOut.textContent="—";return;}
+    const now=new Date(); let y=now.getFullYear()-b.getFullYear(); let m=now.getMonth()-b.getMonth(); let d=now.getDate()-b.getDate();
+    if(d<0){m--; d+=new Date(now.getFullYear(),now.getMonth(),0).getDate();}
+    if(m<0){y--; m+=12;}
+    agOut.textContent=`${y} years, ${m} months, ${d} days`;
+    agSub.textContent=`Born ${b.toDateString()}`;
+  };
+  agDate.addEventListener("input",calc); calc();
+}
+
+/* ---------- Date difference ---------- */
+function renderDatediff(t){
+  card.innerHTML=`
+    <span class="badge">${t.group}</span><h2>${t.name}</h2>
+    <p class="sub">Days between two dates.</p>
+    <div class="row">
+      <div class="field"><label>Start</label><input id="ddA" type="date" value="2025-01-01"></div>
+      <div class="field"><label>End</label><input id="ddB" type="date" value="2025-12-31"></div>
+    </div>
+    <div class="result"><div class="big" id="ddOut">—</div><div class="small" id="ddSub"></div></div>`;
+  const calc=()=>{
+    const a=new Date(ddA.value),b=new Date(ddB.value);
+    if(isNaN(a)||isNaN(b)){ddOut.textContent="—";return;}
+    const diff=Math.round((b-a)/86400000);
+    ddOut.textContent=`${diff} days`;
+    ddSub.textContent=`${Math.abs(diff/7).toFixed(1)} weeks · ${(diff/30.44).toFixed(1)} months`;
+  };
+  ["ddA","ddB"].forEach(id=>document.getElementById(id).addEventListener("input",calc)); calc();
+}
+
+/* ---------- Countdown ---------- */
+function renderCountdown(t){
+  card.innerHTML=`
+    <span class="badge">${t.group}</span><h2>${t.name}</h2>
+    <p class="sub">Days until a future date.</p>
+    <div class="row"><div class="field"><label>Target date</label><input id="cdDate" type="date" value="2027-01-01"></div></div>
+    <div class="result"><div class="big" id="cdOut">—</div><div class="small" id="cdSub"></div></div>`;
+  const calc=()=>{
+    const d=new Date(cdDate.value); if(isNaN(d)){cdOut.textContent="—";return;}
+    const days=Math.ceil((d-new Date())/86400000);
+    cdOut.textContent=`${days} days`;
+    cdSub.textContent=days>0?`until ${d.toDateString()}`:`${d.toDateString()} is in the past`;
+  };
+  cdDate.addEventListener("input",calc); calc();
+}
+
+/* ---------- Timezone ---------- */
+function renderTz(t){
+  card.innerHTML=`
+    <span class="badge">${t.group}</span><h2>${t.name}</h2>
+    <p class="sub">Convert a time between two time zones (uses your device clock).</p>
+    <div class="row">
+      <div class="field"><label>Time (24h)</label><input id="tzTime" type="time" value="12:00"></div>
+      <div class="field"><label>From zone</label><select id="tzFrom">
+        <option value="0">UTC</option><option value="5">UTC+5</option><option value="8">UTC+8</option>
+        <option value="-5">UTC-5</option><option value="1">UTC+1</option><option value="9">UTC+9</option></select></div>
+      <div class="field"><label>To zone</label><select id="tzTo">
+        <option value="0">UTC</option><option value="5">UTC+5</option><option value="8">UTC+8</option>
+        <option value="-5">UTC-5</option><option value="1">UTC+1</option><option value="9">UTC+9</option></select></div>
+    </div>
+    <div class="result"><div class="big" id="tzOut">—</div><div class="small" id="tzSub"></div></div>`;
+  document.getElementById("tzTo").value="5";
+  const calc=()=>{
+    const [h,m]=tzTime.value.split(":").map(Number);
+    const off=parseFloat(tzTo.value)-parseFloat(tzFrom.value);
+    let total=h*60+m+off*60; total=(total+1440)%1440;
+    const hh=Math.floor(total/60), mm=total%60;
+    tzOut.textContent=`${String(hh).padStart(2,"0")}:${String(mm).padStart(2,"0")}`;
+    tzSub.textContent=`UTC${tzFrom.value>=0?"+":""}${tzFrom.value} → UTC${tzTo.value>=0?"+":""}${tzTo.value}`;
+  };
+  ["tzTime","tzFrom","tzTo"].forEach(id=>document.getElementById(id).addEventListener("input",calc)); calc();
+}
+
+/* ---------- Percentage ---------- */
+function renderPercent(t){
+  card.innerHTML=`
+    <span class="badge">${t.group}</span><h2>${t.name}</h2>
+    <p class="sub">Common percentage calculations.</p>
+    <div class="row">
+      <div class="field"><label>Value A</label><input id="pcA" type="number" value="200"></div>
+      <div class="field"><label>Percent / Value B</label><input id="pcB" type="number" value="15"></div>
+    </div>
+    <div class="result"><div class="big" id="pcOut">—</div><div class="small" id="pcSub"></div></div>`;
+  const calc=()=>{
+    const a=parseFloat(pcA.value),b=parseFloat(pcB.value);
+    if([a,b].some(isNaN)){pcOut.textContent="—";return;}
+    pcOut.textContent=`${fmt(a*b/100)} = ${fmt(b)}% of ${fmt(a)}`;
+    pcSub.textContent=`${fmt(a)} is ${fmt(a/b*100)}% of ${fmt(b)} · change ${fmt((b-a)/a*100)}%`;
+  };
+  ["pcA","pcB"].forEach(id=>document.getElementById(id).addEventListener("input",calc)); calc();
+}
+
+/* ---------- Fraction ---------- */
+function renderFraction(t){
+  card.innerHTML=`
+    <span class="badge">${t.group}</span><h2>${t.name}</h2>
+    <p class="sub">Decimal → fraction.</p>
+    <div class="row"><div class="field"><label>Decimal</label><input id="frVal" type="number" value="0.75" step="0.001"></div></div>
+    <div class="result"><div class="big" id="frOut">—</div><div class="small" id="frSub"></div></div>`;
+  function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b];}return a;}
+  const calc=()=>{
+    const v=parseFloat(frVal.value); if(isNaN(v)){frOut.textContent="—";return;}
+    const dec=v.toString().split(".")[1]||""; const den=Math.pow(10,dec.length); const num=Math.round(v*den);
+    const g=gcd(num,den)||1;
+    frOut.textContent=`${num/g}/${den/g}`;
+    frSub.textContent=`${v} as fraction`;
+  };
+  frVal.addEventListener("input",calc); calc();
+}
+
+/* ---------- GPA ---------- */
+function renderGpa(t){
+  card.innerHTML=`
+    <span class="badge">${t.group}</span><h2>${t.name}</h2>
+    <p class="sub">Weighted GPA (4.0 scale). Enter grades and credits.</p>
+    <div class="row">
+      <div class="field"><label>Grade (0–4)</label><input id="gpG" type="number" value="3.5" step="0.1"></div>
+      <div class="field"><label>Credits</label><input id="gpC" type="number" value="3"></div>
+    </div>
+    <div class="quick" id="gpList"></div>
+    <div class="result"><div class="big" id="gpOut">—</div><div class="small" id="gpSub"></div></div>`;
+  let list=[]; const items=document.getElementById("gpList");
+  const add=()=>{ list.push({g:parseFloat(gpG.value)||0,c:parseFloat(gpC.value)||0}); render(); };
+  function render(){
+    items.innerHTML="";
+    list.forEach((it,i)=>{ const b=document.createElement("button"); b.textContent=`${it.g} × ${it.c} ✕`; b.onclick=()=>{list.splice(i,1);render();}; items.appendChild(b); });
+    const totC=list.reduce((s,x)=>s+x.c,0); const totG=list.reduce((s,x)=>s+x.g*x.c,0);
+    gpOut.textContent = totC? `${fmt(totG/totC)} GPA` : "—";
+    gpSub.textContent = list.length? `${list.length} courses · ${totC} credits` : "Add a course to begin";
+  }
+  const addBtn=document.createElement("button"); addBtn.textContent="+ Add course"; addBtn.onclick=add; items.appendChild(addBtn);
+  render();
+}
+
+/* ---------- Scientific calculator ---------- */
+function renderSci(t){
+  card.innerHTML=`
+    <span class="badge">${t.group}</span><h2>${t.name}</h2>
+    <p class="sub">Type an expression, e.g. 2+3*4, Math.sqrt(16), Math.sin(Math.PI/2).</p>
+    <div class="row"><div class="field"><label>Expression</label><input id="scExpr" type="text" value="2+3*4"></div></div>
+    <div class="result"><div class="big" id="scOut">—</div><div class="small" id="scSub"></div></div>`;
+  const calc=()=>{
+    try{ const r=Function('"use strict";return ('+scExpr.value+')')(); scOut.textContent=fmt(Number(r)); scSub.textContent=""; }
+    catch(e){ scOut.textContent="—"; scSub.textContent="Invalid expression"; }
+  };
+  scExpr.addEventListener("input",calc); calc();
+}
+
+/* ---------- Concrete ---------- */
+function renderConcrete(t){
+  card.innerHTML=`
+    <span class="badge">${t.group}</span><h2>${t.name}</h2>
+    <p class="sub">Volume of concrete for a slab.</p>
+    <div class="row">
+      <div class="field"><label>Length (m)</label><input id="cnL" type="number" value="5" step="0.01"></div>
+      <div class="field"><label>Width (m)</label><input id="cnW" type="number" value="4" step="0.01"></div>
+      <div class="field"><label>Thickness (cm)</label><input id="cnT" type="number" value="10" step="0.1"></div>
+    </div>
+    <div class="result"><div class="big" id="cnOut">—</div><div class="small" id="cnSub"></div></div>`;
+  const calc=()=>{
+    const l=parseFloat(cnL.value),w=parseFloat(cnW.value),th=parseFloat(cnT.value)/100;
+    if([l,w,th].some(isNaN)){cnOut.textContent="—";return;}
+    const v=l*w*th; cnOut.textContent=`${fmt(v)} m³`;
+    cnSub.textContent=`${fmt(v*1.54)} m³ with 54% wastage allowance`;
+  };
+  ["cnL","cnW","cnT"].forEach(id=>document.getElementById(id).addEventListener("input",calc)); calc();
+}
+
+/* ---------- Paint ---------- */
+function renderPaint(t){
+  card.innerHTML=`
+    <span class="badge">${t.group}</span><h2>${t.name}</h2>
+    <p class="sub">Liters of paint for a wall.</p>
+    <div class="row">
+      <div class="field"><label>Length (m)</label><input id="ptL" type="number" value="5" step="0.01"></div>
+      <div class="field"><label>Height (m)</label><input id="ptH" type="number" value="2.5" step="0.01"></div>
+      <div class="field"><label>Coats</label><input id="ptC" type="number" value="2"></div>
+      <div class="field"><label>Coverage (m²/L)</label><input id="ptCov" type="number" value="10"></div>
+    </div>
+    <div class="result"><div class="big" id="ptOut">—</div><div class="small" id="ptSub"></div></div>`;
+  const calc=()=>{
+    const l=parseFloat(ptL.value),h=parseFloat(ptH.value),c=parseFloat(ptC.value)||2,cov=parseFloat(ptCov.value)||10;
+    if([l,h].some(isNaN)){ptOut.textContent="—";return;}
+    const area=l*h; const liters=area*c/cov;
+    ptOut.textContent=`${fmt(liters)} liters`;
+    ptSub.textContent=`Wall area ${fmt(area)} m² · ${c} coats`;
+  };
+  ["ptL","ptH","ptC","ptCov"].forEach(id=>document.getElementById(id).addEventListener("input",calc)); calc();
+}
+
+/* ---------- Tile ---------- */
+function renderTile(t){
+  card.innerHTML=`
+    <span class="badge">${t.group}</span><h2>${t.name}</h2>
+    <p class="sub">Number of tiles needed.</p>
+    <div class="row">
+      <div class="field"><label>Room length (m)</label><input id="tlL" type="number" value="4" step="0.01"></div>
+      <div class="field"><label>Room width (m)</label><input id="tlW" type="number" value="3" step="0.01"></div>
+      <div class="field"><label>Tile size (cm)</label><input id="tlS" type="number" value="60" step="1"></div>
+      <div class="field"><label>Wastage %</label><input id="tlP" type="number" value="10"></div>
+    </div>
+    <div class="result"><div class="big" id="tlOut">—</div><div class="small" id="tlSub"></div></div>`;
+  const calc=()=>{
+    const l=parseFloat(tlL.value),w=parseFloat(tlW.value),s=parseFloat(tlS.value)/100,p=parseFloat(tlP.value)/100||0;
+    if([l,w,s].some(isNaN)||s<=0){tlOut.textContent="—";return;}
+    const area=l*w; const tiles=area/(s*s)*(1+p);
+    tlOut.textContent=`${Math.ceil(tiles)} tiles`;
+    tlSub.textContent=`${fmt(area)} m² · includes ${Math.round(p*100)}% wastage`;
+  };
+  ["tlL","tlW","tlS","tlP"].forEach(id=>document.getElementById(id).addEventListener("input",calc)); calc();
+}
+
+/* ---------- AWG ---------- */
+function renderAwg(t){
+  const table=[["0000",107.2],["000",85.0],["00",67.4],["0",53.5],["1",42.4],["2",33.6],["3",26.7],["4",21.2],["5",16.8],
+    ["6",13.3],["7",10.5],["8",8.37],["9",6.63],["10",5.26],["11",4.17],["12",3.31],["13",2.62],["14",2.08],["15",1.65],
+    ["16",1.31],["17",1.04],["18",0.823],["19",0.653],["20",0.518],["21",0.410],["22",0.326],["23",0.258],["24",0.205]];
+  const opts=table.map(r=>`<option value="${r[1]}">AWG ${r[0]} — ${r[1]} mm²</option>`).join("");
+  card.innerHTML=`
+    <span class="badge">${t.group}</span><h2>${t.name}</h2>
+    <p class="sub">American Wire Gauge to cross-sectional area.</p>
+    <div class="row"><div class="field"><label>AWG size</label><select id="awgSel">${opts}</select></div></div>
+    <div class="result"><div class="big" id="awgOut">—</div><div class="small" id="awgSub"></div></div>`;
+  const calc=()=>{ awgOut.textContent=`${awgSel.value} mm²`; awgSub.textContent=`Selected: ${awgSel.selectedOptions[0].textContent}`; };
+  awgSel.addEventListener("input",calc); calc();
+}
+
+/* ---------- pt / px ---------- */
+function renderPtpx(t){
+  card.innerHTML=`
+    <span class="badge">${t.group}</span><h2>${t.name}</h2>
+    <p class="sub">Font size conversion (CSS px at given root size).</p>
+    <div class="row">
+      <div class="field"><label>Value</label><input id="ppVal" type="number" value="12" step="any"></div>
+      <div class="field"><label>Unit</label><select id="ppUnit">
+        <option value="pt">pt</option><option value="px">px</option><option value="em">em</option><option value="rem">rem</option></select></div>
+      <div class="field"><label>Base (px)</label><input id="ppBase" type="number" value="16"></div>
+    </div>
+    <div class="result"><div class="big" id="ppOut">—</div><div class="small" id="ppSub"></div></div>`;
+  const calc=()=>{
+    const v=parseFloat(ppVal.value),base=parseFloat(ppBase.value)||16;
+    if(isNaN(v)){ppOut.textContent="—";return;}
+    let px; if(ppUnit.value==="pt") px=v*96/72; else if(ppUnit.value==="px") px=v; else if(ppUnit.value==="em") px=v*base; else px=v*base;
+    ppOut.textContent=`${fmt(px)} px = ${fmt(px*72/96)} pt = ${fmt(px/base)} em/rem`;
+    ppSub.textContent="";
+  };
+  ["ppVal","ppUnit","ppBase"].forEach(id=>document.getElementById(id).addEventListener("input",calc)); calc();
+}
+
+/* ---------- Base ---------- */
+function renderBase(t){
+  card.innerHTML=`
+    <span class="badge">${t.group}</span><h2>${t.name}</h2>
+    <p class="sub">Enter a number and its base.</p>
+    <div class="row">
+      <div class="field"><label>Value</label><input id="bsVal" type="text" value="255"></div>
+      <div class="field"><label>Base</label><select id="bsBase">
+        <option value="2">Binary (2)</option><option value="8">Octal (8)</option>
+        <option value="10" selected>Decimal (10)</option><option value="16">Hex (16)</option></select></div>
+    </div>
+    <div class="result"><div class="big" id="bsOut">—</div><div class="small" id="bsSub"></div></div>`;
+  const calc=()=>{
+    const n=parseInt(bsVal.value,parseInt(bsBase.value));
+    if(isNaN(n)){bsOut.textContent="—";bsSub.textContent="Invalid for this base";return;}
+    bsOut.textContent=`Bin ${n.toString(2)} · Dec ${n} · Hex ${n.toString(16).toUpperCase()} · Oct ${n.toString(8)}`;
+    bsSub.textContent="";
+  };
+  ["bsVal","bsBase"].forEach(id=>document.getElementById(id).addEventListener("input",calc)); calc();
+}
+
+/* ---------- Roman ---------- */
+function renderRoman(t){
+  card.innerHTML=`
+    <span class="badge">${t.group}</span><h2>${t.name}</h2>
+    <p class="sub">Number ↔ Roman numeral.</p>
+    <div class="row">
+      <div class="field"><label>Number</label><input id="rmNum" type="number" value="2025"></div>
+      <div class="field"><label>or Roman</label><input id="rmStr" type="text" value="MMXXV"></div>
+    </div>
+    <div class="result"><div class="big" id="rmOut">—</div><div class="small" id="rmSub"></div></div>`;
+  const toRoman=n=>{ if(n<1||n>3999) return "—"; const m=[[1000,"M"],[900,"CM"],[500,"D"],[400,"CD"],[100,"C"],[90,"XC"],[50,"L"],[40,"XL"],[10,"X"],[9,"IX"],[5,"V"],[4,"IV"],[1,"I"]]; let s=""; m.forEach(([v,r])=>{while(n>=v){s+=r;n-=v;}}); return s; };
+  const fromRoman=s=>{ const m={I:1,V:5,X:10,L:50,C:100,D:500,M:1000}; let n=0; for(let i=0;i<s.length;i++){ const c=m[s[i]]; const nx=m[s[i+1]]||0; n += c<nx?-c:c; } return n; };
+  const calc=()=>{
+    const n=parseInt(rmNum.value); if(!isNaN(n)){ rmOut.textContent=toRoman(n); rmSub.textContent=`${n} in Roman`; }
+    else { rmOut.textContent=fromRoman(rmStr.value.toUpperCase()); rmSub.textContent="from Roman"; }
+  };
+  rmNum.addEventListener("input",()=>{ rmStr.value=toRoman(parseInt(rmNum.value)); calc(); });
+  rmStr.addEventListener("input",()=>{ rmNum.value=fromRoman(rmStr.value.toUpperCase()); calc(); });
+  calc();
+}
+
+/* ---------- Paper size ---------- */
+function renderPaper(t){
+  const sizes={"A4":"210 × 297 mm","A3":"297 × 420 mm","A5":"148 × 210 mm","Letter":"216 × 279 mm","Legal":"216 × 356 mm","A0":"841 × 1189 mm","A1":"594 × 841 mm"};
+  card.innerHTML=`
+    <span class="badge">${t.group}</span><h2>${t.name}</h2>
+    <p class="sub">Paper size dimensions.</p>
+    <div class="row"><div class="field"><label>Paper size</label><select id="ppSel">
+      ${Object.keys(sizes).map(k=>`<option value="${k}">${k}</option>`).join("")}</select></div></div>
+    <div class="result"><div class="big" id="ppOut">—</div><div class="small" id="ppSub"></div></div>`;
+  const calc=()=>{ ppOut.textContent=sizes[ppSel.value]; ppSub.textContent=ppSel.value; };
+  ppSel.addEventListener("input",calc); calc();
+}
+
+/* ============================================================
+   DISPATCHER
+   ============================================================ */
+const renderers = {
+  temp:renderTemp, pixel:renderPixel, fuel:renderFuel, shoe:renderShoe, ring:renderRing,
+  oven:renderOven, currency:renderCurrency, loan:renderLoan, compound:renderCompound,
+  vat:renderVat, tip:renderTip, salary:renderSalary, bmi:renderBmi, bmr:renderBmr,
+  bodyfat:renderBodyfat, water:renderWater, pace:renderPace, age:renderAge,
+  datediff:renderDatediff, countdown:renderCountdown, tz:renderTz, percent:renderPercent,
+  fraction:renderFraction, gpa:renderGpa, sci:renderSci, concrete:renderConcrete,
+  paint:renderPaint, tile:renderTile, awg:renderAwg, ptpx:renderPtpx, base:renderBase,
+  roman:renderRoman, paper:renderPaper
+};
+
+function show(id){
+  const t = tools.find(x=>x.id===id);
+  if(!t) return;
+  if(renderers[id]) renderers[id](t);
+  else renderUnit(t);
+}
+sel.addEventListener("change", ()=>show(sel.value));
+show(tools[0].id);
+</script>
+</body>
+</html>

@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Video Saver — YouTube &amp; Facebook</title>
+<style>
+  :root{
+    --bg:#0f172a; --card:#1e293b; --card2:#273449; --line:#334155;
+    --text:#e2e8f0; --muted:#94a3b8; --accent:#38bdf8; --good:#34d399; --bad:#f87171;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    background:linear-gradient(160deg,#0f172a 0%,#111c33 100%);color:var(--text);
+    min-height:100vh;padding:28px 16px 60px;}
+  .wrap{max-width:780px;margin:0 auto}
+  header{text-align:center;margin-bottom:24px}
+  header h1{font-size:1.55rem;font-weight:700}
+  header p{color:var(--muted);font-size:.9rem;margin-top:6px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;
+    padding:22px 22px 24px;box-shadow:0 10px 30px rgba(0,0,0,.35);margin-bottom:18px}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+  .field{flex:1 1 260px;display:flex;flex-direction:column;gap:6px}
+  label{font-size:.78rem;color:var(--muted);letter-spacing:.4px}
+  input[type=text],select{width:100%;padding:13px 14px;font-size:.95rem;border-radius:10px;
+    border:1px solid var(--line);background:var(--card2);color:var(--text);outline:none}
+  input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(56,189,248,.18)}
+  button{cursor:pointer;border:none;border-radius:10px;font-size:.95rem;font-weight:600;
+    padding:13px 20px;transition:.15s}
+  .btn-primary{background:linear-gradient(135deg,#38bdf8,#22d3ee);color:#0b1220}
+  .btn-primary:hover{filter:brightness(1.08)}
+  .btn-primary:disabled{opacity:.55;cursor:not-allowed;filter:none}
+  .btn-ghost{background:var(--card2);color:var(--text);border:1px solid var(--line)}
+  .btn-ghost:hover{border-color:var(--accent);color:var(--accent)}
+  .msg{margin-top:14px;font-size:.88rem;padding:11px 14px;border-radius:10px;display:none}
+  .msg.err{display:block;background:rgba(248,113,113,.12);border:1px solid rgba(248,113,113,.4);color:#fca5a5}
+  .msg.ok{display:block;background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.4);color:#6ee7b7}
+  .msg.info{display:block;background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.3);color:#7dd3fc}
+  .video-meta{display:flex;gap:16px;margin-top:18px;flex-wrap:wrap}
+  .thumb{width:160px;height:90px;object-fit:cover;border-radius:10px;background:#0b1220;flex:0 0 auto}
+  .meta-txt{flex:1 1 200px;min-width:180px}
+  .meta-txt h3{font-size:1rem;line-height:1.35;margin-bottom:6px}
+  .meta-txt .sub{color:var(--muted);font-size:.82rem;line-height:1.6}
+  .badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:.7rem;
+    background:rgba(56,189,248,.15);color:var(--accent);margin-right:6px}
+  .formats{margin-top:18px}
+  .fmt{display:flex;align-items:center;gap:12px;padding:11px 14px;border:1px solid var(--line);
+    border-radius:10px;margin-bottom:8px;background:var(--card2)}
+  .fmt .name{flex:1 1 auto;font-size:.9rem}
+  .fmt .size{color:var(--muted);font-size:.8rem;white-space:nowrap}
+  .fmt .dl{padding:8px 14px;font-size:.82rem;background:linear-gradient(135deg,#38bdf8,#22d3ee);
+    color:#0b1220;border-radius:8px;white-space:nowrap}
+  .fmt .dl:hover{filter:brightness(1.08)}
+  .fmt .dl:disabled{opacity:.5}
+  .spinner{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.3);
+    border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite;vertical-align:-2px;margin-right:6px}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .hint{margin-top:16px;font-size:.78rem;color:var(--muted);line-height:1.6}
+  .hint code{background:var(--card2);padding:2px 6px;border-radius:5px;font-size:.75rem}
+  footer{text-align:center;color:var(--muted);font-size:.75rem;margin-top:10px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Video Saver</h1>
+    <p>Paste a YouTube or Facebook video link — inspect it, pick a quality, save the file.</p>
+  </header>
+
+  <div class="card">
+    <div class="row">
+      <div class="field">
+        <label for="url">Video URL</label>
+        <input id="url" type="text" placeholder="https://www.youtube.com/watch?v=...  or  https://www.facebook.com/watch?v=..." autocomplete="off">
+      </div>
+      <button class="btn-primary" id="fetchBtn">Inspect</button>
+    </div>
+    <div class="msg" id="msg"></div>
+
+    <div id="result" style="display:none">
+      <div class="video-meta">
+        <img class="thumb" id="thumb" alt="">
+        <div class="meta-txt">
+          <h3 id="title"></h3>
+          <div class="sub" id="submeta"></div>
+        </div>
+      </div>
+      <div class="formats" id="formats"></div>
+    </div>
+
+    <div class="hint">
+      <strong>How it works:</strong> this page talks to the local helper server on
+      <code>localhost:8765</code>. Start it with <code>python video_saver_server.py</code> in the project folder,
+      then refresh this page. Files are saved to the <code>downloads/</code> folder next to the server.
+      <br><br>
+      <strong>YouTube:</strong> works for public videos, Shorts and live replays — pick a quality and download.
+      <br>
+      <strong>Facebook:</strong> most Facebook videos require a logged-in session. Start the server with
+      <code>python video_saver_server.py --cookies-from-browser chrome</code> (or <code>firefox</code> / <code>edge</code>)
+      so it can use your browser's cookies. Private or login-walled content is refused by the platform.
+    </div>
+  </div>
+
+  <footer>Only download content you have the right to save. Respect each platform's terms of service.</footer>
+</div>
+
+<script>
+const API = ""; // same-origin: served by video_saver_server.py
+const $ = id => document.getElementById(id);
+const msg = $("msg");
+
+function showMsg(text, kind) {
+  msg.className = "msg " + kind;
+  msg.textContent = text;
+}
+
+function resetResult() {
+  $("result").style.display = "none";
+  $("formats").innerHTML = "";
+}
+
+async function inspect() {
+  const url = $("url").value.trim();
+  resetResult();
+  if (!url) { showMsg("Paste a YouTube or Facebook video URL first.", "err"); return; }
+
+  $("fetchBtn").disabled = true;
+  $("fetchBtn").innerHTML = '<span class="spinner"></span>Inspecting…';
+  showMsg("Fetching video information…", "info");
+
+  try {
+    const r = await fetch(API + "/api/info?url=" + encodeURIComponent(url));
+    const data = await r.json();
+    if (!data.ok) throw new Error(data.error || "Could not read that video.");
+    render(data.info);
+    showMsg("Ready — choose a format to download.", "ok");
+  } catch (e) {
+    showMsg("Error: " + e.message, "err");
+  } finally {
+    $("fetchBtn").disabled = false;
+    $("fetchBtn").textContent = "Inspect";
+  }
+}
+
+function fmtDuration(s) {
+  if (!s && s !== 0) return "";
+  s = Math.round(s);
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+  return (h ? h + "h " : "") + (h || m ? m + "m " : "") + sec + "s";
+}
+
+function render(info) {
+  $("result").style.display = "block";
+  $("thumb").src = info.thumbnail || "";
+  $("title").textContent = info.title;
+  const bits = [];
+  if (info.extractor) bits.push('<span class="badge">' + info.extractor + "</span>");
+  if (info.uploader) bits.push("by " + info.uploader);
+  if (info.duration) bits.push(fmtDuration(info.duration));
+  $("submeta").innerHTML = bits.join(" · ");
+
+  const box = $("formats");
+  box.innerHTML = "";
+  if (!info.formats || !info.formats.length) {
+    box.innerHTML = '<div class="sub" style="color:var(--muted)">No downloadable formats were reported for this video.</div>';
+    return;
+  }
+  info.formats.forEach(f => {
+    const row = document.createElement("div");
+    row.className = "fmt";
+    const isAudio = f.kind === "audio";
+    row.innerHTML =
+      '<span class="name">' + (isAudio ? "🎵 " : "🎬 ") + escapeHtml(f.label) +
+        (f.ext ? ' <span style="color:var(--muted)">.' + f.ext + "</span>" : "") + "</span>" +
+      '<span class="size">' + escapeHtml(f.size_h || "") + "</span>" +
+      '<button class="dl">Download</button>';
+    row.querySelector(".dl").addEventListener("click", () => startDownload(info.webpage_url || $("url").value.trim(), f, row));
+    box.appendChild(row);
+  });
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+async function startDownload(url, f, row) {
+  const btn = row.querySelector(".dl");
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>Saving…';
+  showMsg("Downloading " + f.label + " — this can take a moment…", "info");
+
+  try {
+    const dlUrl = API + "/api/download?url=" + encodeURIComponent(url) + "&format=" + encodeURIComponent(f.id);
+    const r = await fetch(dlUrl);
+    if (!r.ok) {
+      let t = "Download failed.";
+      try { const j = await r.json(); t = j.error || t; } catch (_) {}
+      throw new Error(t);
+    }
+    const blob = await r.blob();
+    const cd = r.headers.get("Content-Disposition") || "";
+    let name = f.label + (f.ext ? "." + f.ext : ".mp4");
+    const m = cd.match(/filename="?([^";]+)"?/);
+    if (m) name = decodeURIComponent(m[1]);
+
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+
+    showMsg("Saved: " + name, "ok");
+    btn.textContent = "Saved ✓";
+  } catch (e) {
+    showMsg("Error: " + e.message, "err");
+    btn.disabled = false;
+    btn.textContent = "Retry";
+  }
+}
+
+$("fetchBtn").addEventListener("click", inspect);
+$("url").addEventListener("keydown", e => { if (e.key === "Enter") inspect(); });
+</script>
+</body>
+</html>

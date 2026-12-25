@@ -76,41 +76,26 @@ function refreshProducts(){
   else empty.textContent=activeTerm?"No matching products. Try another search.":"No products with available images.";
 }
 for(const [id,name,price,image] of list){
-  const card=document.createElement("article");
+  const detailsUrl=`ProductDetails.html?id=${encodeURIComponent(id)}&category=${encodeURIComponent(page.dataset.category)}`;
+  const card=document.createElement("a");
   card.className="product";
+  card.href=detailsUrl;
   card.hidden=true;
   card.dataset.imageReady="pending";
   card.dataset.search=name.toLowerCase();
-  const detailsUrl=`ProductDetails.html?id=${encodeURIComponent(id)}&category=${encodeURIComponent(page.dataset.category)}`;
-  card.tabIndex=0;
-  card.setAttribute("role","link");
   card.setAttribute("aria-label",`View details for ${name}`);
-  card.addEventListener("click",event=>{
-    if(event.target.closest("a,button,input,select,textarea")) return;
-    location.href=detailsUrl;
-  });
-  card.addEventListener("keydown",event=>{
-    if(event.key==="Enter"){
-      event.preventDefault();
-      location.href=detailsUrl;
-    }
-  });
-  const photo=document.createElement("div");
+  const photo=document.createElement("span");
   photo.className="photo";
   const img=document.createElement("img");
   img.alt=name; img.loading="eager";
   img.addEventListener("load",()=>{if(img.naturalWidth>0){card.dataset.imageReady="true";refreshProducts();}else{card.remove();refreshProducts();}});
   img.addEventListener("innovax:image-failed",()=>{card.remove();refreshProducts();});
   photo.appendChild(img);
-  const info=document.createElement("div"); info.className="product-info";
-  const badge=document.createElement("span"); badge.className="badge"; badge.textContent=page.dataset.badge;
-  const heading=document.createElement("h3"); heading.textContent=name;
-  const priceEl=document.createElement("div"); priceEl.className="price"; priceEl.textContent=price;
-  const details=document.createElement("a"); details.className="details"; details.textContent="View product details →";
-  details.href=detailsUrl;
-  const ask=document.createElement("a"); ask.className="ask"; ask.target="_blank"; ask.rel="noopener noreferrer"; ask.textContent="Ask on WhatsApp";
-  ask.href="https://wa.me/923139849131?text="+encodeURIComponent(`Hi Innovax, I'm interested in ${name} (Product ID: ${id}, ${price}).`);
-  info.append(badge,heading,priceEl,details,ask); card.append(photo,info); grid.appendChild(card); img.src=image;
+  const info=document.createElement("span"); info.className="product-info";
+  const badge=document.createElement("small"); badge.className="badge"; badge.textContent=page.dataset.badge;
+  const heading=document.createElement("strong"); heading.textContent=name;
+  const priceEl=document.createElement("span"); priceEl.className="price"; priceEl.textContent=price;
+  info.append(badge,heading,priceEl); card.append(photo,info); grid.appendChild(card); img.src=image;
   window.innovaxWatchMarkazImage?.(img);
 }
 refreshProducts();
